@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bakım El Kitabı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/*
+VOICE: sahada cebe giren teknik el kitabı; kısa, net, emniyet önce.
+IDEA: rulman/ekipman kataloğu gibi renkli bölüm sekmeli bir saha defteri.
+PICTURE: tıklanabilir tahrik hattı şeması (motor-kaplin-redüktör-konveyör + hidrolik, pnömatik, yardımcılar).
+COLOUR and TYPE: beyaz kâğıt, grafit mürekkep, RAL 3000 alev kırmızısı vurgu; Barlow Condensed başlık + Barlow metin.
+LAYOUT: yapışkan üst çubuk, solda içindekiler, sağda içerik; sağdan açılan Usta paneli.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14171a);--panel:light-dark(#f3f4f5,#1d2125);--ink:light-dark(#1b2026,#e9e7e3);--mut:light-dark(#5a636d,#a1a8b0);
+--line:light-dark(#dde0e3,#30363c);--acc:light-dark(#c42a1f,#ff6a5c);--acc-ink:light-dark(#ffffff,#1b0d0b);
+--tip:light-dark(#fff4e0,#2a2318);--tip-line:light-dark(#e2a33a,#b9852e);
+--warn:light-dark(#fde8e6,#3a1d1a);--cold:light-dark(#2e6a8e,#6fb3d9);
+--fd:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--fb:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--ink)}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--ink);color:var(--bg);display:flex;gap:12px;align-items:center;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{font:700 24px/1 var(--fd);letter-spacing:.02em;white-space:nowrap;text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand i{display:inline-block;width:22px;height:22px;border-radius:50%;border:5px solid var(--acc);box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 7px var(--bg)}
+.search{flex:1;max-width:520px;margin-left:auto;position:relative}
+.search input{width:100%;height:44px;border-radius:8px;border:1px solid transparent;background:color-mix(in srgb,var(--bg) 14%,var(--ink));color:var(--bg);padding:0 12px;font-size:16px}
+.search input::placeholder{color:color-mix(in srgb,var(--bg) 60%,var(--ink))}
+.askbtn{height:44px;border:0;border-radius:8px;background:var(--acc);color:var(--acc-ink);font-weight:700;padding:0 16px;cursor:pointer;white-space:nowrap}
+.chips{display:none;gap:8px;overflow-x:auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);background:var(--bg);z-index:15}
+.chips a{flex:none;text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.chips a::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);align-self:start;max-height:calc(100vh - 64px);overflow-y:auto;padding:20px 18px 40px 0;border-right:1px solid var(--line)}
+.toc h2{font:700 20px/1 var(--fd);margin:0 0 12px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc>ol>li{margin-bottom:4px}
+.toc .g{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;padding:6px 8px;border-radius:6px}
+.toc .g span{width:10px;height:10px;border-radius:2px;background:var(--c);flex:none}
+.toc .g:hover,.toc .g.on{background:var(--panel)}
+.toc ol ol{padding-left:26px;margin:2px 0 8px}
+.toc ol ol a{display:block;text-decoration:none;color:var(--mut);font-size:14px;padding:3px 0;line-height:1.35}
+.toc ol ol a:hover{color:var(--ink)}
+main{padding:24px 0 80px 28px}
+.hero{display:grid;gap:18px}
+.hero h1{font:700 clamp(34px,5vw,52px)/1.03 var(--fd);margin:0;text-wrap:balance}
+.hero p.lead{margin:0;max-width:66ch;color:var(--mut);font-size:17px}
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.map svg{display:block;width:100%;min-width:680px;height:auto}
+.map .part{cursor:pointer}
+.map .part:hover .hl,.map .part:focus .hl{stroke:var(--acc);stroke-width:4}
+.map text{font-family:var(--fd);font-weight:700;font-size:20px;fill:var(--ink)}
+.map text.s{font-family:var(--fb);font-weight:500;font-size:13px;fill:var(--mut)}
+.daily{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:var(--tip);border:1px solid var(--tip-line);border-radius:10px;padding:14px 16px}
+.daily b.k{font:700 18px/1.2 var(--fd);white-space:nowrap}
+.daily p{margin:0}
+.ig{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+.ig a{font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.ig a:hover{border-color:var(--acc)}
+section.grp{padding-top:44px}
+.gh{display:flex;gap:14px;align-items:flex-end;border-bottom:3px solid var(--c);padding-bottom:10px;margin-bottom:8px;flex-wrap:wrap}
+.gh h2{font:700 clamp(28px,3.4vw,40px)/1.05 var(--fd);margin:0;text-wrap:balance}
+.gh .tab{background:var(--c);color:#fff;font:700 15px/1 var(--fd);padding:6px 10px;border-radius:4px 4px 0 0;margin-bottom:-10px;align-self:flex-start}
+.gh .links{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.gh .links a{font-size:13px;font-weight:600;text-decoration:none;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.gintro{color:var(--mut);max-width:70ch;margin:8px 0 18px}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.note{border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.note h3{font:700 22px/1.15 var(--fd);margin:0;text-wrap:balance}
+.note ul{margin:0;padding-left:20px;display:grid;gap:5px}
+.note li{line-height:1.5}
+.note .u{background:var(--tip);border-left:4px solid var(--tip-line);padding:8px 12px;border-radius:0 6px 6px 0;font-size:15px}
+.note .u b{font-family:var(--fd);font-size:16px}
+.note .w{background:var(--warn);border-left:4px solid var(--acc);padding:8px 12px;border-radius:0 6px 6px 0;font-size:15px}
+.note .ft{margin-top:auto;display:flex;justify-content:flex-end}
+.note .q{background:none;border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer;font-size:14px;font-weight:600}
+.note .q:hover{border-color:var(--acc);color:var(--acc)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tool{border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:12px;background:var(--panel)}
+.tool h3{font:700 22px/1.15 var(--fd);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.row label{display:grid;gap:4px;font-size:14px;font-weight:600;flex:1 1 120px}
+.row input{height:44px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:16px;background:var(--bg)}
+.out{font-variant-numeric:tabular-nums;display:grid;gap:4px}
+.out .big{font:700 30px/1.1 var(--fd)}
+.out .sm{color:var(--mut);font-size:14px}
+.dec{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.dec li{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.dec li b{font-family:var(--fd);font-size:18px}
+.hidden-by-search{display:none}
+.fg{margin:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:10px 10px 8px}
+.fg svg{display:block;width:100%;height:auto}
+.fg figcaption{font-size:13px;line-height:1.45;color:var(--mut);padding:6px 2px 0}
+.fg .k{stroke:var(--ink);fill:none;stroke-width:2}
+.fg .ka{stroke:var(--ink);fill:none;stroke-width:1.6}
+.fg .kf{fill:var(--ink)}
+.fg .a{stroke:var(--acc);fill:none;stroke-width:2.5}
+.fg .af{fill:var(--acc)}
+.fg .cl{stroke:var(--cold);fill:none;stroke-width:2.5}
+.fg .cf{fill:var(--cold)}
+.fg .m{stroke:var(--mut);fill:none;stroke-width:1.3;stroke-dasharray:5 4}
+.fg .bg{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.fg .bf{fill:var(--line)}
+.fg .rl{stroke:var(--mut);stroke-width:10;stroke-linecap:round}
+.fg .rla{stroke:var(--acc);stroke-width:10;stroke-linecap:round}
+.fg .sh2{stroke:var(--mut);stroke-width:9}
+.fg .hot{stroke:var(--acc);fill:none;stroke-width:4}
+.fg .cold2{stroke:var(--cold);fill:none;stroke-width:4}
+.fg .t{fill:var(--ink);font:600 13px var(--fb)}
+.fg .ts{fill:var(--mut);font:500 12px var(--fb)}
+.fg .big{fill:var(--ink);font:700 40px var(--fd)}
+.sh{font:700 22px/1.1 var(--fd);margin:28px 0 12px;display:flex;align-items:center;gap:10px}
+.sh::after{content:"";flex:1;height:1px;background:var(--line)}
+.notes.src{grid-template-columns:repeat(3,minmax(0,1fr))}
+.note.s{background:var(--panel);border-color:transparent;gap:8px;padding:14px 16px}
+.note.s h3{font-size:19px}
+.note.s ul{font-size:15px}
+.note .who{font-size:13px;font-weight:600;color:var(--c);text-decoration:none;align-self:flex-start}
+.note .who:hover{text-decoration:underline}
+.notes:empty{display:none}
+@media (max-width:1100px){.notes.src{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.notes.src{grid-template-columns:minmax(0,1fr)}}
+.empty{padding:40px 0;color:var(--mut)}
+mark{background:var(--tip-line);color:var(--ink);border-radius:2px}
+.foot{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:14px;max-width:80ch}
+/* Usta paneli */
+.chat{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--bg);border-left:1px solid var(--line);z-index:40;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s ease;box-shadow:-8px 0 30px rgba(0,0,0,.18);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.chat.open{transform:none}
+.ch{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--ink);color:var(--bg)}
+.ch .av{width:40px;height:40px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font:700 20px/1 var(--fd);flex:none}
+.ch div{flex:1}
+.ch b{font:700 20px/1.1 var(--fd);display:block}
+.ch small{opacity:.75;font-size:13px}
+.ch button{width:44px;height:44px;border:0;background:none;color:inherit;font-size:26px;cursor:pointer;border-radius:6px}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:92%;padding:10px 14px;border-radius:12px;line-height:1.5;font-size:15px;overflow-wrap:anywhere}
+.m.a{background:var(--panel);align-self:flex-start;border-top-left-radius:2px}
+.m.u{background:var(--acc);color:var(--acc-ink);align-self:flex-end;border-top-right-radius:2px}
+.m p{margin:0 0 8px}.m p:last-child{margin:0}
+.m ul,.m ol{margin:4px 0 8px;padding-left:20px}
+.m h4{font:700 17px/1.2 var(--fd);margin:8px 0 4px}
+.m.err{background:var(--warn)}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.sugg button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;min-height:36px}
+.sugg button:hover{border-color:var(--acc)}
+.cf{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.cf textarea{flex:1;resize:none;height:64px;border:1px solid var(--line);border-radius:8px;padding:10px;font:16px/1.4 var(--fb);background:var(--bg);color:var(--ink)}
+.cf button{border:0;border-radius:8px;background:var(--acc);color:var(--acc-ink);font-weight:700;padding:0 16px;cursor:pointer;min-width:72px}
+.cf button:disabled{opacity:.5;cursor:default}
+.off{padding:10px 16px;color:var(--mut);font-size:14px}
+@media (max-width:900px){.toc{display:none}.wrap{grid-template-columns:minmax(0,1fr)}main{padding-left:0}.chips{display:flex}}
+@media (max-width:700px){.notes{grid-template-columns:minmax(0,1fr)}.brand span{display:none}.askbtn{padding:0 12px}}
+@media (max-width:600px){table{font-size:13px}.daily{grid-template-columns:minmax(0,1fr)}.dec li{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#basla"><i></i><span>Bakım El Kitabı</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Ara: rulman boşluğu, kavitasyon, bant kayması…" aria-label="Kitapçıkta ara"></div>
+  <button class="askbtn" id="openChat" type="button">Ustaya sor</button>
+</header>
+<nav class="chips" id="chips" aria-label="Bölümler"></nav>
+<div class="wrap">
+  <aside class="toc" aria-label="İçindekiler"><h2>İçindekiler</h2><ol id="toc"></ol></aside>
+  <main id="basla">
+    <div class="hero">
+      <h1>Sahada takıldığın yerde aç, aradığına iki tıkla ulaş</h1>
+      <p class="lead">Konveyörden chillere kadar mekanik bakımın hap bilgileri, kontrol listeleri ve ustanın notları. Şemada bir ekipmana tıkla ya da soldaki içindekilerden bölüme git. Aklına bir şey takılırsa sağ üstten Usta'ya sor.</p>
+      <div class="map" role="navigation" aria-label="Ekipman şeması">
+        <svg viewBox="0 0 980 330" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8796"/><stop offset="1" stop-color="#3b4d59"/></linearGradient>
+            <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0574b"/><stop offset="1" stop-color="#9c2018"/></linearGradient>
+            <linearGradient id="dr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa5ad"/><stop offset=".5" stop-color="#d5dbe0"/><stop offset="1" stop-color="#7c868e"/></linearGradient>
+          </defs>
+          <rect x="0" y="232" width="980" height="10" fill="#8a949c" opacity=".35"/>
+          <!-- Motor -->
+          <g class="part" data-go="rulmanlar" tabindex="0" role="link" aria-label="Rulmanlar bölümüne git">
+            <ellipse cx="95" cy="236" rx="80" ry="7" fill="#000" opacity=".15"/>
+            <rect class="hl" x="30" y="120" width="130" height="100" rx="12" fill="url(#mt)" stroke="#2c3a43" stroke-width="2"/>
+            <g fill="#2c3a43" opacity=".5"><rect x="44" y="128" width="6" height="84"/><rect x="60" y="128" width="6" height="84"/><rect x="76" y="128" width="6" height="84"/><rect x="92" y="128" width="6" height="84"/><rect x="108" y="128" width="6" height="84"/><rect x="124" y="128" width="6" height="84"/></g>
+            <rect x="30" y="122" width="130" height="6" rx="3" fill="#fff" opacity=".3"/>
+            <rect x="50" y="218" width="90" height="14" fill="#3b4d59"/>
+            <circle cx="160" cy="170" r="14" fill="url(#dr)" stroke="#2c3a43"/>
+            <text x="95" y="102" text-anchor="middle">Motor · Rulman</text>
+            <text class="s" x="95" y="270" text-anchor="middle">titreşim, gres, ısı</text>
+          </g>
+          <!-- Kaplin -->
+          <g class="part" data-go="yaglama" tabindex="0" role="link" aria-label="Yağlama ve hizalama bölümüne git">
+            <rect x="172" y="162" width="30" height="16" fill="#8b969e"/>
+            <rect class="hl" x="200" y="145" width="44" height="50" rx="6" fill="#e5a50a" stroke="#8a6200" stroke-width="2"/>
+            <line x1="222" y1="145" x2="222" y2="195" stroke="#8a6200" stroke-width="2" stroke-dasharray="4 3"/>
+            <rect x="244" y="162" width="28" height="16" fill="#8b969e"/>
+            <text x="222" y="130" text-anchor="middle">Kaplin</text>
+            <text class="s" x="222" y="270" text-anchor="middle">hizalama</text>
+          </g>
+          <!-- Redüktör -->
+          <g class="part" data-go="reduktorler" tabindex="0" role="link" aria-label="Redüktörler bölümüne git">
+            <ellipse cx="335" cy="236" rx="72" ry="7" fill="#000" opacity=".15"/>
+            <path class="hl" d="M272 110 h126 v122 h-126 z" fill="url(#gb)" stroke="#6e140e" stroke-width="2"/>
+            <rect x="272" y="112" width="126" height="6" fill="#fff" opacity=".3"/>
+            <circle cx="310" cy="170" r="22" fill="none" stroke="#6e140e" stroke-width="3" opacity=".6"/>
+            <circle cx="356" cy="190" r="14" fill="none" stroke="#6e140e" stroke-width="3" opacity=".6"/>
+            <rect x="330" y="98" width="12" height="12" fill="#3b4d59"/>
+            <rect x="398" y="183" width="40" height="16" fill="#8b969e"/>
+            <text x="335" y="84" text-anchor="middle">Redüktör</text>
+            <text class="s" x="335" y="270" text-anchor="middle">yağ, sıcaklık, ses</text>
+          </g>
+          <!-- Konveyör -->
+          <g class="part" data-go="konveyorler" tabindex="0" role="link" aria-label="Konveyörler bölümüne git">
+            <path class="hl" d="M462 168 L760 168 A23 23 0 0 1 760 214 L462 214 A23 23 0 0 1 462 168 Z" fill="none" stroke="#1b2026" stroke-width="7"/>
+            <circle cx="462" cy="191" r="20" fill="url(#dr)" stroke="#2c3a43" stroke-width="2"/>
+            <circle cx="760" cy="191" r="20" fill="url(#dr)" stroke="#2c3a43" stroke-width="2"/>
+            <g fill="#9aa5ad" stroke="#2c3a43"><circle cx="540" cy="200" r="8"/><circle cx="610" cy="200" r="8"/><circle cx="680" cy="200" r="8"/></g>
+            <g fill="#c9a26b" stroke="#7a5a2b"><rect x="520" y="146" width="34" height="22" rx="3"/><rect x="630" y="146" width="34" height="22" rx="3"/></g>
+            <g stroke="#5a636d" stroke-width="5"><line x1="470" y1="214" x2="470" y2="234"/><line x1="752" y1="214" x2="752" y2="234"/><line x1="610" y1="214" x2="610" y2="234"/></g>
+            <text x="611" y="128" text-anchor="middle">Bantlı konveyör</text>
+            <text class="s" x="611" y="270" text-anchor="middle">bant kayması, gerginlik, rulo</text>
+          </g>
+          <!-- Hidrolik -->
+          <g class="part" data-go="hidrolik" tabindex="0" role="link" aria-label="Hidrolik bölümüne git">
+            <rect class="hl" x="810" y="160" width="140" height="72" rx="6" fill="#2e6a8e" stroke="#163a50" stroke-width="2"/>
+            <rect x="830" y="128" width="40" height="32" rx="4" fill="#163a50"/>
+            <circle cx="910" cy="144" r="16" fill="#1b2026"/>
+            <circle cx="910" cy="144" r="8" fill="#e9e7e3"/>
+            <line x1="910" y1="144" x2="916" y2="138" stroke="#c42a1f" stroke-width="2"/>
+            <text x="880" y="108" text-anchor="middle">Hidrolik ünite</text>
+            <text class="s" x="880" y="270" text-anchor="middle">kirlilik, basınç, ısı</text>
+          </g>
+          <!-- Pnömatik & yardımcı (üst sıra) -->
+          <g class="part" data-go="pnomatik" tabindex="0" role="link" aria-label="Pnömatik bölümüne git">
+            <rect class="hl" x="470" y="24" width="120" height="30" rx="5" fill="#d5dbe0" stroke="#2c3a43" stroke-width="2"/>
+            <rect x="590" y="34" width="44" height="10" fill="#8b969e"/>
+            <rect x="500" y="26" width="8" height="26" fill="#2c3a43"/>
+            <text x="490" y="80" class="s">Pnömatik silindir</text>
+          </g>
+          <g class="part" data-go="valfler" tabindex="0" role="link" aria-label="Valfler bölümüne git">
+            <path class="hl" d="M680 22 l34 18 l-34 18 z M748 22 l-34 18 l34 18 z" fill="#e5a50a" stroke="#8a6200" stroke-width="2"/>
+            <rect x="709" y="4" width="10" height="20" fill="#2c3a43"/>
+            <text x="676" y="80" class="s">Valf</text>
+          </g>
+          <g class="part" data-go="yardimci" tabindex="0" role="link" aria-label="Yardımcı ekipmanlar bölümüne git">
+            <path class="hl" d="M800 10 h120 l-14 60 h-92 z" fill="#d5dbe0" stroke="#2c3a43" stroke-width="2"/>
+            <ellipse cx="860" cy="12" rx="40" ry="6" fill="#2c3a43"/>
+            <g stroke="#9aa5ad" stroke-width="2"><line x1="826" y1="30" x2="894" y2="30"/><line x1="822" y1="44" x2="898" y2="44"/><line x1="818" y1="58" x2="902" y2="58"/></g>
+            <text x="860" y="88" class="s" text-anchor="middle">Kompresör · Chiller · Kule</text>
+          </g>
+          <text class="s" x="20" y="315">Şemadaki bir parçaya tıkla, ilgili bölüm açılır.</text>
+        </svg>
+      </div>
+      <div class="daily"><b class="k">Ustanın günlük notu</b><p id="daily"></p></div>
+      <div class="ig"><span>Takip ettiğin sayfalar:</span>
+        <a href="https://www.instagram.com/teknik.mekaniktm/" target="_blank" rel="noopener">teknik.mekaniktm</a>
+        <a href="https://www.instagram.com/mekanik.bilgiler/" target="_blank" rel="noopener">mekanik.bilgiler</a>
+        <a href="https://www.instagram.com/otomasyon360/" target="_blank" rel="noopener">otomasyon360</a>
+        <a href="https://www.instagram.com/mekanikatlas/" target="_blank" rel="noopener">mekanikatlas</a>
+        <a href="https://www.instagram.com/mekanikevreni/" target="_blank" rel="noopener">mekanikevreni</a>
+      </div>
+    </div>
+    <div id="content"></div>
+    <p class="empty" id="empty" hidden>Bu aramayla eşleşen not yok. Farklı bir kelime dene ya da Usta'ya sor.</p>
+    <p class="foot">Buradaki değerler sahada kullanılan genel kurallardır. Kesin tolerans, tork, yağ tipi ve periyotlar için her zaman ekipmanın üretici kataloğunu ve tesis prosedürlerini esas al. Her müdahaleden önce enerji izolasyonu (LOTO) ve basınç boşaltma yapılmadan iş başlamaz.<br>"Takip ettiğin sayfalardan" notları, beş sayfadaki 329 gönderi taranarak (Kasım 2026) gönderi açıklamalarından kısa özet olarak çıkarıldı. Görsel, video ve ayrıntı için her notun üstündeki bağlantıdan orijinal gönderiyi aç.</p>
+  </main>
+</div>
+
+<aside class="chat" id="chat" aria-label="Usta ile sohbet">
+  <div class="ch"><span class="av">U</span><div><b>Usta</b><small>50 yıl saha, 50 yıl bakım yönetimi</small></div><button type="button" id="closeChat" aria-label="Paneli kapat">×</button></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="sugg" id="sugg"></div>
+  <p class="off" id="off" hidden>Usta bu görünümde çevrimdışı. Sayfayı claude.ai üzerinde açınca soru sorabilirsin.</p>
+  <form class="cf" id="cf"><textarea id="ci" placeholder="Arızayı ya da sorunu anlat…" aria-label="Sorun"></textarea><button id="cs" type="submit">Sor</button></form>
+</aside>
+
+<script>
+{
+const G=[
+{id:"konveyorler",t:"Konveyörler",c:"#2f6b4f",tag:"konveyor",intro:"Bantlı, zincirli ve rulolu konveyörlerde en sık arızalar: bant kayması, tahrik kayması, sıkışan rulo ve zincir uzaması.",n:[
+{t:"Bant kayması (tracking) nasıl düzeltilir",p:["Kural: bant, <b>ilk temas ettiği rulo ucuna doğru</b> kaçar.","Bant hangi tarafa kaçıyorsa, o taraftaki taşıyıcı rulo ucunu <b>bant hareket yönünde ileri</b> al. Bir seferde az oynat, birkaç tur izle.","Önce sebebe bak: kafa ve kuyruk tamburu paralel mi, malzeme bandın ortasına mı düşüyor, ek (splice) gönyesinde mi, tambura malzeme yapışmış mı?","Kayma hep aynı noktada başlıyorsa yapıya (rulo/şase) bak; bantla beraber dolaşıyorsa ek ya da bandın kendisi eğridir."],u:"Ayarı hep bir rulodan yapıp sonra onu unutma. Beş rulonun hepsi kaçırılmış konveyör, bir bozuk rulodan daha zor düzelir."},
+{t:"Tahrik tamburunda kayma",p:["Belirtiler: tamburda ısınma, kauçuk kokusu, kaplamada (lagging) parlama, yükte durup boşta dönme.","Kontrol: gergi (vida veya karşı ağırlık) yeterli mi, kaplama aşınmış mı, bandın altı ıslak ya da yağlı mı?","Gerginliği artırmak son çare olsun; fazla gerginlik rulman, ek ve tambur milini yorar."],u:"Islak ortamda seramik kaplamalı tahrik tamburu kayma derdini çoğu zaman kökten çözer."},
+{t:"Rulolar ve sıyırıcılar",p:["Dönmeyen rulo bandı jilet gibi keser. Çalışırken uzaktan dinle, termal kamerayla sıcak rulo ara.","Sıyırıcı (scraper) bandı hafif temasla silmeli; aşırı bastırma bandı ve ek yerini aşındırır.","Dönüş tarafında yapışık malzeme (carryback) birikiyorsa sıyırıcı ayarı ya da bıçak aşınmıştır."],u:"Değişen rulonun yanındakini de elle çevir. Biri bittiyse komşusu da yoldadır."},
+{t:"Zincirli konveyör: uzama ve değişim",p:["Uzama ölçümü: gergin zincirde 10 veya 20 bakla boyunu ölç, nominal hatveyle kıyasla.","Genel sınır: <b>%2–3 uzama</b> değişim zamanıdır (yüksek hızda ve hassas senkronda %1.5).","Zincir değişince dişliyi de değiştir; aşınmış dişli yeni zinciri birkaç haftada bitirir.","Yağlama zincirin <b>gevşek tarafında</b>, pim-burç aralığına yapılır; üstten dökülen yağ işe yaramaz."],u:"Zinciri yarım değiştirme. Yeni baklaları eskiyle karıştırırsan hatve farkı dişliyi zıplatır."},
+{t:"Konveyör emniyeti",p:["Acil durdurma ipi (pull-cord) ve kayma/devir sensörleri periyodik olarak gerçekten çekilerek test edilir.","Koruyucu sökülmüş konveyör çalıştırılmaz; bant ile tambur arası sıkışma noktası en çok uzuv kaybettiren yerdir.","Çalışan banda el ile malzeme temizlemek yasak; LOTO yapılmadan bant altına girilmez."],w:"Gergi karşı ağırlığı enerji depolar. Ağırlığı sabitlemeden bant kesme ya da ek işi yapma."}
+]},
+{id:"rulmanlar",t:"Rulmanlar",c:"#2e5a8e",tag:"rulman",intro:"Rulman kodunu okumak, doğru montaj, doğru miktarda gres ve arıza izinden sebebi okumak. Rulman kodu çözücü Hesap araçları bölümünde.",n:[
+{t:"Rulman kodu okuma",p:["<b>6205-2RS C3</b>: 6 = sabit bilyalı, 2 = hafif seri, 05 = delik kodu.","Delik: 00 = 10, 01 = 12, 02 = 15, 03 = 17 mm; 04 ve üstü kod × 5 (05 → 25 mm).","2RS / LLU = iki tarafı kauçuk keçeli; 2Z / ZZ = iki tarafı metal kapaklı.","C3 = normalden büyük iç boşluk (sıcak çalışan, sıkı geçmeli yerler, elektrik motorları).","K = konik delik (1:12), E = artırılmış yük taşıma, W33 = dış bilezikte yağ kanalı ve delikler."],u:"Değiştirirken sadece ölçüye değil eki de bak. C3 yerine normal boşluklu takılan motor rulmanı sıcakta sıkışır."},
+{t:"Arıza izinden sebep okuma",p:["Pul pul dökülme (flaking): normal yorulma ya da aşırı yük, hizasızlık.","Bilezikte düzenli çizgiler (çamaşır tahtası, fluting): <b>elektrik akımı</b> geçişi, genelde sürücülü (VFD) motorlar. İzoleli rulman veya şaft topraklama.","Hareketsizken oluşan bilye izleri (sahte brinelleme): duruşta titreşim, nakliye.","Mavi/kahverengi renk değişimi: aşırı ısınma; yağsızlık ya da fazla gres.","Pas ve oyuklar: su girişi, keçe hasarı, yıkama suyu."],u:"Sökülen rulmanı çöpe atma. Temizle, iz oku, fotoğrafla, kayda geç. Aynı yerden üçüncü kez rulman çıkıyorsa sorun rulmanda değildir."},
+{t:"Doğru montaj",p:["Kuvvet sadece <b>sıkı geçen bilezikten</b> verilir; dış bileziğe vurarak mile rulman takılmaz.","Isıtarak takma: indüksiyon ısıtıcıda genelde <b>110 °C</b> civarı yeterli, 120 °C'yi geçme. Asla alevle ısıtma.","Konik delikli rulmanda (K) radyal boşluğun azalmasını sentil ile ölçerek sıkılır.","Montajdan sonra elle çevir: takılma, sertlik ya da sürtünme sesi olmamalı."],w:"Isıtılmış rulman ellerini yakar; ısı eldiveni kullan. Rulmanı basınçlı havayla döndürerek kurutma, bilyeler fırlayabilir."},
+{t:"Gres miktarı ve sıklığı",p:["Yeniden yağlama miktarı yaklaşık: <b>G = 0,005 × D × B</b> (gram; D dış çap, B genişlik, mm).","Fazla gres rulmanı ısıtır; sıcaklık yükselip sonra yavaşça düşüyorsa fazla gres basılmıştır.","Farklı sabunlu gresleri karıştırma: lityum kompleks ile poliüre ya da kalsiyum sülfonat çoğu zaman uyumsuzdur.","Gres tabancasının bir pompalamasının kaç gram verdiğini tartarak öğren (çoğu 1–1,5 g)."],u:"Her gresörlüğe renkli etiket ve gres tipi yaz. Yanlış gres, gres basmamaktan daha pahalıya patlar."},
+{t:"Titreşim sınırları (ISO 10816-3 / 20816-3)",tbl:{h:["Makine (15–300 kW)","İyi","Kabul","Sınırda","Tehlike"],r:[["Rijit temel","≤ 1,4","≤ 2,8","≤ 4,5","> 4,5"],["Esnek temel","≤ 2,3","≤ 4,5","≤ 7,1","> 7,1"]]},p:["Değerler mm/s RMS titreşim hızıdır, yatak gövdesinden ölçülür.","Mutlak değerden çok <b>trend</b> önemlidir: aynı noktada iki katına çıkış, alarm sebebidir."],u:"Ölçüm noktasını boyayla işaretle. Her seferinde aynı yerden, aynı yönden ölçmezsen trendin bir anlamı kalmaz."}
+]},
+{id:"reduktorler",t:"Redüktörler",c:"#b23a2e",tag:"redüktör",intro:"Redüktörün ömrü yağ ile belirlenir: doğru tip, doğru seviye, temiz yağ ve uygun sıcaklık.",n:[
+{t:"Yağ seçimi ve değişim periyodu",p:["Endüstriyel redüktörlerde genelde ISO VG 220 veya 320 dişli yağı kullanılır; etiketteki değer esastır.","Genel periyot: mineral yağda yaklaşık <b>10.000 saat</b>, sentetikte (PAO/PAG) yaklaşık <b>20.000 saat</b>; ilk değişim alıştırmadan sonra (~500 saat).","<b>PAG yağ mineral ve PAO ile karışmaz</b>; jelleşir, keçeleri bozar. Tip değişecekse sistem yıkanır.","Sonsuz vidalı redüktörde bronz çark için uygun katkılı yağ seç; bazı EP katkıları bronza zarar verir."],u:"Değişimde boşalan yağı ışığa tut ve süz. Parlak metal tozu dişliyi, süt rengi su girişini, siyahlık aşırı ısınmayı söyler."},
+{t:"Sıcaklık ve havalandırma tapası",p:["Karter yağı sürekli 80–90 °C üstündeyse yağ hızla yaşlanır; her 10 °C artış yağ ömrünü kabaca yarıya indirir.","Tıkalı havalandırma (breather) iç basıncı artırır, yağ keçelerden kaçar.","Tapalar montaj pozisyonuna (M1–M6) göre yerleşir; redüktör farklı pozisyonda kurulursa seviye ve havalandırma yeri değişir.","Gövde üstündeki toz ve kir soğumayı engeller; kanatlı gövdeyi temiz tut."],u:"Elinin tersiyle gövdeye dokunamıyorsan ölç. 60 °C'de el zor tutar, 80'de hiç tutmaz."},
+{t:"Sesten arıza okuma",p:["Sürekli uğultu, yükle artan: dişli aşınması ya da hizasızlık.","Her turda bir vuruntu: kırık ya da çentikli diş, gevşek kama.","Tiz ıslık ya da cızırtı: rulman hasarı, yağsızlık.","Çalışmaya başlarken vuruntu, sonra geçen: boşluk (backlash) artmış ya da kaplin lastiği bitmiş."],u:"Tornavida ucunu gövdeye, sapını kulağına daya; hangi rulman konumundan geldiğini böyle bulursun."},
+{t:"Kaplin hizalama",tbl:{h:["Devir (d/d)","Paralel kaçıklık (mm)","Açısal (mm / 100 mm)"],r:[["750","≤ 0,13","≤ 0,10"],["1500","≤ 0,07","≤ 0,07"],["3000","≤ 0,04","≤ 0,05"]]},p:["Değerler esnek kaplinler için iyi hizalama genel rehberidir; kaplin üreticisinin toleransı önceliklidir.","Önce <b>soft foot</b> kontrol et: her ayağı tek tek gevşet, saatle 0,05 mm'den fazla oynama olmamalı.","Lazer hizalama cihazı yoksa ters saat (reverse dial) yöntemi güvenilirdir; cetvel-sentil sadece kaba hizalamadır."],u:"Hizalamayı sıcak çalışma koşulunu düşünerek yap. Pompa ile motor farklı ısınır, soğukta mükemmel olan sıcakta kaçar."}
+]},
+{id:"hidrolik",t:"Hidrolik",c:"#2e6a8e",tag:"hidrolik",intro:"Hidrolik arızaların büyük çoğunluğu yağdan başlar: kirlilik, su, hava ve yüksek sıcaklık.",n:[
+{t:"Yağ temizliği (ISO 4406)",p:["Arızaların yaklaşık <b>%70–80'i</b> yağ kirliliğinden kaynaklanır.","Kod örneği 18/16/13: 4, 6 ve 14 mikron üstü partikül sayısının sınıfı. Her bir sayı düşüşü yaklaşık yarı yarıya daha temiz yağ demektir.","Hedef: servo/oransal valfli sistem <b>16/14/11</b> veya daha iyi; genel sanayi sistemi 19/17/14.","Yeni yağ da kirlidir. Tanka mutlaka filtreli dolum arabasıyla doldur."],u:"Filtre fark basınç göstergesi kırmızıya döndüyse 'biraz daha gider' deme. Bypass açılınca kirli yağ doğrudan valflere gider."},
+{t:"Sıcaklık ve viskozite",p:["İdeal çalışma sıcaklığı yaklaşık <b>40–55 °C</b>. 60 °C üstü keçeleri ve yağı yaşlandırır.","Yaygın yağ ISO VG 46 (soğuk ortamda 32, sıcakta 68).","Sıcaklık artışı = boşa harcanan enerji: emniyet valfinden sürekli yağ dönüyor olabilir, pompa iç kaçağı artmış olabilir, soğutucu kirli olabilir."],u:"Isınan hidroliği sadece soğutucu ile çözmeye çalışma. Isıyı kim üretiyor onu bul; genelde sürekli açık kalan bir valftir."},
+{t:"Pompa kavitasyonu ve havalanma",p:["Kavitasyon sesi: pompanın içinde çakıl taşı dönüyormuş gibi.","Sebepler: tıkalı emme süzgeci, kapalı kalmış emme vanası, çok soğuk ve koyu yağ, uzun ya da dar emme hattı.","Havalanma (aeration): tankta köpük, düzensiz ses. Emme hattındaki gevşek kelepçe ya da keçeden hava çekiliyordur.","Test: emme rakorlarının üstüne yağ dök; ses değişiyorsa hava oradan giriyordur."],u:"Pompa değiştirmeden önce emme tarafını kontrol et. Kavitasyonla yeni pompayı da birkaç haftada bitirirsin."},
+{t:"Basınç düşüklüğü teşhisi",p:["1. Emniyet (relief) valfi ayarı ve sıkışma: kirli valf açık kalır.","2. Pompa iç kaçağı: kasa drenaj (case drain) debisini ölç; nominalin üzerindeyse pompa yorgun.","3. Silindir keçe bypass: silindiri sona dayat, karşı hattı sök (basıncı boşalttıktan sonra) ve akış var mı bak.","4. Yön valfi iç kaçağı: valf ısınıyorsa içinden yağ geçiyordur."],u:"Adım adım ayır. Sistemi bölüm bölüm izole etmeden parça değiştirmek, tahmin etmektir; tahmin de pahalıdır."},
+{t:"Akümülatör ve hortum emniyeti",p:["Akümülatöre <b>sadece azot</b> doldurulur. Asla oksijen ya da basınçlı hava: patlama riski.","Ön dolum basıncı genelde minimum çalışma basıncının yaklaşık %90'ı.","Hortum minimum bükülme yarıçapına uyulur, burulmuş montaj yapılmaz.","Kaçağı elle arama: ince yağ jeti deriden girer (enjeksiyon yaralanması). Karton ya da tahta kullan."],w:"Hidrolikte iş öncesi akümülatör basıncını boşalt, yükü mekanik olarak destekle. Kapalı pompa sistemi basınçsız demek değildir."}
+]},
+{id:"pnomatik",t:"Pnömatik",c:"#6a5aa8",tag:"pnömatik",intro:"Basınçlı hava fabrikanın en pahalı enerjisidir. Kaçak, gereksiz yüksek basınç ve nemli hava en büyük kayıplardır.",n:[
+{t:"Kaçak maliyeti",tbl:{h:["Delik çapı","Kaçak (6 bar)","Yaklaşık güç kaybı"],r:[["1 mm","~1 l/s","~0,3 kW"],["3 mm","~10 l/s","~3 kW"],["5 mm","~27 l/s","~8 kW"]]},p:["Tipik bir tesiste üretilen havanın <b>%20–30'u</b> kaçaktır.","Hafta sonu üretim yokken kompresörün yükte kalma süresi kaçak oranını gösterir.","Ultrasonik kaçak dedektörüyle düzenli tur at, bulunan kaçağı etiketle ve kapat."],u:"Kaçak etiketini kapatılana kadar sökme. Etiketsiz bulunan kaçak bir hafta sonra yine bulunur."},
+{t:"Basınç ve şartlandırıcı (FRL)",p:["Hat basıncını <b>1 bar düşürmek</b> kompresör enerjisinde yaklaşık <b>%7</b> tasarruf sağlar.","Şartlandırıcı sırası: filtre → regülatör → yağlayıcı.","Modern valf ve silindirler yağsız çalışmaya uygundur; ama bir kez yağladıysan devam etmelisin, çünkü ilk gres yağla yıkanmıştır.","Filtre kabındaki kondensi boşalt; otomatik tahliyeli tip tercih et."],u:"Bir makine için tüm hattı 7 bara çıkarma. O makineye yerel booster ya da büyük silindir düşün."},
+{t:"Silindir hız ve yastıklama",p:["Hız ayarı <b>çıkıştan kısma (meter-out)</b> ile yapılır; girişten kısma silindiri sarsıntılı yürütür.","Strok sonunda vuruntu: yastıklama (cushion) vidası ayarsız ya da yük fazla; gerekirse amortisör ekle.","Silindir yavaşladıysa: keçe kaçağı, tıkalı susturucu ya da düşük besleme basıncı.","Mil tarafındaki toz sıyırıcı keçe hasarlıysa iç keçeler de kısa sürede gider."],u:"Susturucuyu iki ayda bir kontrol et. Tıkalı susturucu, valf arızası gibi görünür ve gereksiz valf değiştirtir."},
+{t:"Kuru hava ve çiğlenme noktası",p:["Soğutmalı kurutucu basınç çiğlenme noktası yaklaşık <b>+3 °C</b>.","Dış ortamda dona maruz hatlarda adsorpsiyonlu kurutucu (−20 / −40 °C) gerekir.","Hatta su: kurutucu bypass'ta, kondens tahliyesi arızalı ya da kurutucu kapasitesi yetersiz.","Ana hat %1–2 eğimle döşenir, branşlar hattın <b>üstünden</b> alınır (kaz boynu)."],u:"Kondens tahliyesini parmağınla test et, gözle değil. Çok tahliye sessizce tıkanır."}
+]},
+{id:"valfler",t:"Valfler",c:"#a27610",tag:"vana",intro:"Doğru vana tipi doğru görevde kullanılırsa uzun yaşar. Kısma için yapılmamış vanayla kısma yaparsan kısa sürede kaçırır.",n:[
+{t:"Hangi vana nerede",p:["<b>Küresel (ball)</b>: aç-kapa. Yarım açık kullanılırsa sızdırmazlık yüzeyi aşınır.","<b>Sürgülü (gate)</b>: tam açık ya da tam kapalı; kısma yapılmaz.","<b>Glob</b>: debi ayarı ve regülasyon için.","<b>Kelebek</b>: büyük çaplarda aç-kapa ve kaba ayar.","<b>Çek valf</b>: geri akışı engeller; pompa çıkışında çarpmalı tipler su darbesine yol açabilir."],u:"Vanayı sonuna kadar açıp çeyrek tur geri al (sürgülü ve globda). Sonra kimse onu 'sıkışmış' sanıp zorlamaz."},
+{t:"Salmastra (packing) kaçağı",p:["Salmastra somunlarını çapraz ve eşit sık; tek taraflı sıkma mili sıkıştırır.","Aşırı sıkılan salmastra mili çizer ve vanayı ağırlaştırır.","Kaçak sürüyorsa yeni halka ekle ya da salmastrayı yenile; kesik halka ağızlarını 90–120° şaşırt."],u:"Sıcak hat vanasını devreye girdikten sonra bir kez daha kontrol et; ısınınca salmastra oturur ve gevşer."},
+{t:"Yön valfi sembolleri",p:["<b>5/2</b>: 5 ağız, 2 konum; çift etkili pnömatik silindir.","<b>4/3</b>: hidrolikte üç konumlu; orta konum tipi önemli.","Orta konum kapalı: silindir yerinde durur, pompa emniyetten döner.","Orta konum tandem (P→T açık): pompa basınçsız boşa döner, ısınma az.","Orta konum açık (A,B→T): silindir serbest kalır, yük düşebilir."],u:"Yük taşıyan silindirde valfin orta konumuna güvenme. Pilot kumandalı çek valf ya da düşme emniyet valfi olmalı."},
+{t:"Solenoid valf arızaları",p:["Bobin yanması: yanlış gerilim, AC bobinde çekirdek sıkışması (çekemeyen AC bobin aşırı akım çeker).","Valf çekiyor ama geçirmiyor: pilot deliği kirli, minimum fark basıncı sağlanmıyor.","Bobini ölçmek için ohmmetre; kısa devre ya da açık devre bobini hemen gösterir."],w:"Bobini çekirdekten çıkarıp enerjilendirme. Çekirdeksiz bobin birkaç saniyede yanar."},
+{t:"Emniyet valfi",p:["Ayar basıncı mühürlüdür; mühür kırılan valfin kaydı tutulur.","Periyodik test ve ayar yetkili kuruluşça yapılır (basınçlı kaplarda yasal zorunluluk).","Çıkış hattı daraltılmaz, üstüne vana konmaz, tahliye güvenli yöne verilir."],w:"Kaçıran emniyet valfinin ayarını artırarak kaçağı durdurmaya çalışma. Valf ya değişir ya revizyona gider."}
+]},
+{id:"yardimci",t:"Yardımcı ekipmanlar",c:"#1f7a8c",tag:"chiller",intro:"Kompresör, chiller, soğutma kulesi ve pompalar üretimin arka planıdır. Durduklarında bütün fabrika durur.",n:[
+{t:"Vidalı kompresör bakımı",p:["Yağ değişimi genelde <b>4.000–8.000 saat</b> (yağ tipine göre); yağ filtresi her yağ değişiminde.","Separatör fark basıncı yaklaşık <b>1 bar</b>'ı geçerse ayırıcı değişir; aksi halde yağ hatta taşınır ve enerji kaybı olur.","Hava giriş filtresi tıkanırsa kapasite düşer; tozlu ortamda sık kontrol.","Yüksek sıcaklık arızası (~110 °C): kirli soğutucu, düşük yağ, termostatik valf arızası ya da sıcak kompresör odası.","Yük/boşta saatlerini izle: çok boşta çalışma = kapasite fazla ya da VSD ihtiyacı."],u:"Kompresör odasının havalandırmasını ihmal etme. Sıcak hava geri emilirse her şey yolunda görünürken makine yüksek sıcaklıktan durur."},
+{t:"Chiller arıza teşhisi",p:["<b>Yüksek basınç arızası</b>: kirli kondenser, fan arızası, soğutma suyu az ya da sıcak, sistemde hava/fazla gaz.","<b>Düşük basınç arızası</b>: gaz eksik (kaçak), evaporatörde su debisi düşük, filtre-kurutucu tıkalı, genleşme valfi arızası.","Kızgınlık (superheat) genelde <b>5–8 K</b>; yüksekse gaz eksik ya da valf az açıyor.","Tipik su sıcaklıkları 7 °C çıkış / 12 °C dönüş (ΔT ≈ 5 °C). ΔT düşükse debi fazladır."],u:"Kondenser yaklaşım sıcaklığını (yoğuşma sıcaklığı − çıkan su) kayda al. Değer artıyorsa borular kirleniyordur; arıza gelmeden temizle."},
+{t:"Soğutma kulesi",p:["<b>Yaklaşım</b> (çıkan su − yaş termometre) genelde 3–5 °C. Artıyorsa dolgu kirli, dağıtım bozuk ya da fan yetersiz.","Su şartlandırma: iletkenliğe göre blöf; çevrim oranı (COC) genelde 3–5.","Dolguda kireç ve yosun, nozullarda tıkanma, fan kayışı ve redüktör yağı düzenli kontrol edilir.","Fan titreşim şalteri test edilmeli; kanat açıları eşit olmalı."],w:"Lejyonella riski: biyosit dozajı ve periyodik dezenfeksiyon zorunlu. Kule içine girerken maske kullan, su püskürtmesine maruz kalma."},
+{t:"Santrifüj pompa",p:["Kavitasyon: emme tarafında yetersiz NPSH. Emme vanasıyla debi kısılmaz, debi <b>basma vanasından</b> ayarlanır.","Yumuşak salmastra (baskı) dakikada birkaç ila birkaç düzine damla kaçırmalı; kuru salmastra yanar ve mili çizer.","Mekanik salmastra kuru çalıştırılmaz; ilk çalıştırmada gövde sıvıyla doldurulur, havası alınır.","Pompa kapalı basma vanasıyla uzun süre çalışırsa ısınır."],u:"Pompa 'basmıyor' şikayetinde önce dönüş yönüne bak. Motor bağlantısı değişen pompanın ters döndüğünü çok gördüm."}
+]},
+{id:"yaglama",t:"Yağlama ve hizalama",c:"#7a4e2d",tag:"yağlama",intro:"Doğru yağ, doğru miktar, doğru zaman, doğru yer ve doğru yöntem. Kayış ve kaplin hizası da ömrü belirler.",n:[
+{t:"Yağlama programı kurmak",p:["Her yağlama noktasını listele: ekipman, nokta, yağ/gres tipi, miktar, periyot, yöntem.","Gresörlük ve tapalara renk kodlu etiket yapıştır; yanlış yağ karışmasını engeller.","Yağ depolama: kapalı, kuru, etiketli; açık bidon toz ve su çeker.","Yağ analizi (viskozite, su, metal, partikül) kritik ekipmanda 3–6 ayda bir."],u:"Yağlamayı en yeni elemana verme. Fabrikanın kaderi o tabancanın ucunda."},
+{t:"Kayış (V ve dişli kayış)",p:["Çok kanallı tahrikte kayışlar <b>set halinde</b> değiştirilir.","Gerginlik kuvvet-sehim yöntemi ya da frekans ölçerle kontrol edilir; yeni kayış ilk 24 saat sonrası tekrar gerdirilir.","Kasnak hizası lazer ya da düz cetvelle; açısal kaçıklık kayışı yanlardan yer.","Kayış kızarıyor, ötüyorsa kayıyordur; tozlu kasnak kanalı da aşınma göstergesidir."],u:"Kayışı tornavidayla kasnaktan zorla geçirme. İçindeki kord kopar, kayış bir hafta sonra kendiliğinden atar."}
+]},
+{id:"yonetim",t:"Bakım yönetimi",c:"#3d4752",tag:"bakımyönetimi",intro:"Ustalık arızayı tamir etmektir; yöneticilik arızanın tekrar gelmemesini sağlamaktır.",n:[
+{t:"Temel göstergeler",p:["<b>MTBF</b> = toplam çalışma süresi / arıza sayısı.","<b>MTTR</b> = toplam onarım süresi / arıza sayısı.","<b>Kullanılabilirlik</b> = MTBF / (MTBF + MTTR).","<b>OEE</b> = Kullanılabilirlik × Performans × Kalite. Dünya standardı yaklaşık %85."],u:"Göstergeyi tutmak yetmez; her ay en kötü 3 ekipmanı seç ve sebebini toplantıya getir."},
+{t:"Önleyiciden kestirimciye",p:["P-F eğrisi: arıza belirtisi (P) ile fonksiyon kaybı (F) arasındaki süreyi yakalamak için ölçüm periyodu bu sürenin yarısından kısa olmalı.","Kestirimci araçlar: titreşim, termal kamera, ultrason, yağ analizi, motor akım analizi.","Her önleyici bakım işi bir arıza modunu önlemeli; amacı olmayan iş listeden çıkarılır."],u:"Zamanla değiştirilen parça, sağlam parçayı atmak demektir. Ölçebildiğini durumuna göre değiştir."},
+{t:"Kök neden analizi",p:["<b>5 Neden</b>: 'neden' sorusunu kök nedene kadar sor; genelde 'parça bozuldu' değil, bir sistem eksiği çıkar.","<b>Balık kılçığı</b>: insan, makine, malzeme, metot, ölçüm, çevre.","Her analiz bir aksiyonla, bir sorumluyla ve bir tarihle biter."],u:"Arızadan sonra ilk iş fotoğraf ve parça saklamak. Temizlenen sahnede kök neden bulunmaz."},
+{t:"Kritik yedek parça ve iş emniyeti",p:["Kritiklik: durunca üretimi durduran, tedarik süresi uzun ve pahalı parçalar önce stoklanır.","Rulman, keçe, kayış, kaplin lastiği gibi sarf parçalar için min-max stok seviyesi belirle.","LOTO: her enerji kaynağı (elektrik, hidrolik, pnömatik, yerçekimi, yay) için kişisel kilit ve etiket."],w:"Vardiya teslimde 'makine durdu, enerji kesik' sözlü bilgisiyle işe başlanmaz. Kilidi kendin takmadıysan makine senin için kilitli değildir."}
+]}
+];
+G.push({id:"baglanti",t:"Motor, bağlantı ve atölye",c:"#5b6b2e",tag:"cıvata",intro:"Motor etiketi ve akım ölçümü, cıvata ve tork, kılavuz delikleri, geçmeler. Bakımcının her gün elinin altında olması gereken atölye bilgileri.",n:[]});
+const H={T:"teknik.mekaniktm",B:"mekanik.bilgiler",O:"otomasyon360",A:"mekanikatlas",E:"mekanikevreni"};
+const SRC={
+konveyorler:[
+["A","DgUP3OrJDQS","Bant konveyör motor gücü",["Eğimli bantta yükü asıl yerçekimi oluşturur, sürtünme küçük kalır.","F = μ·m(hareketli)·g + m(yük)·g·sin α, P = F·v. Bulunan mil gücüne redüktör verimi ve kalkış payı eklenir."]],
+["T","DgNneoDIroD","Konveyör rulman yatakları",["Ayaklı yatak zemine 2 cıvatayla bağlanır, küresel dış yüzey küçük açı farkını alır.","Flanşlı yatak yan saca 4 cıvatayla bağlanır. Gergi yatağı kızakta kayar ve bandı gerer."]],
+["A","DgMhb6-KkAf","Zincir uzamasını kumpasla ölç",["10 bakla ölç: uzama % = (ölçülen − nominal) / nominal × 100. 1/2\" zincirde 10 bakla nominali 127 mm.","Üreticilerin değişim sınırı yaklaşık %1,5 ile %3 arasında değişir; kendi zincirinin kataloğuna bak."]],
+["T","DgKF7rpIExa","Hattaki sensör tipleri",["Endüktif sadece metali görür; alüminyumda menzil çeliğin yarısından da kısadır.","Kapasitif plastik duvarın arkasındaki malzemeyi görür. Fotoelektrik şeffaf şişeyi kaçırabilir."]],
+["T","Df2KM-ltW6K","Kovalı elevatör",["İnce, hafif malzemede kova hızlı döner ve yükü merkezkaçla fırlatır.","İri ve sıcak malzemede kova yavaş döner, yük önceki kovanın sırtından kayarak boşalır."]]
+],
+rulmanlar:[
+["T","De_C9y2t6oI","Rulman kodu: 6205-2RS C3",["Tip, seri, delik kodu ve ekler. 2RS kauçuk keçe, ZZ metal kapak, C3 büyük iç boşluk.","Ek harfleri üreticiye göre değişir: 2RS1, 2RSH, 2Z, DDU."]],
+["T","DgEiPvBIAlH","Yazısı silinmiş rulmanı tanıma",["Önce tipine bak: simetrik bilyalı ise 6, bir omzu alçaksa 7, makaralıysa NU/NJ ya da konik (3).","İç çapı ölç; 20 mm ve üstünde çap ÷ 5 son iki haneyi verir. Dış çap ve genişlik seriyi söyler."]],
+["T","DfygN8_I7kK","Rulmanı yük dışında ne öldürür",["Mil köşe radyüsü rulman pahından büyükse rulman omza oturmaz, eğik çalışır.","Sıkı geçme iç boşluğun büyük kısmını yer; C3 bu yüzden seçilir. Çok az yükle hızlı dönen rulmanda bilyeler kayar."]],
+["A","Df7XXbDDtjS","Ses, ısı ve titreşim",["Isı genelde geç haber verir; en güvenilir olan aynı noktadan ölçülen titreşimin trendidir.","Gıcırtı yağsızlık ya da yanlış yağ, sürekli gürleme yol hasarı ya da kirlenme işaretidir."]],
+["A","Dfcd48ID11c","Montajda çekiç ve alev yok",["Kuvvet sıkı geçen halkaya verilir, bilyelerin üzerinden geçmemelidir.","Isıl genleşme ΔD = α·d·ΔT; Ø60 mm için her 1 °C yaklaşık 0,75 µm genleşme demektir."]],
+["A","Dfg20rQmRrw","Fazla gres rulmanı ısıtır",["Fazla gres rulman içinde çalkalanır, sürtünme ısısı gresin kendisini bozar.","Yeniden yağlama miktarı Gp = 0,005 · D · B (gram)."]],
+["T","DfmKbxnNI5P","Rulman yerinden aşınmış mil",["Önce mikrometreyle ölç: Ø50 k6 yatak yeri +0,002 ile +0,018 mm arasıdır.","Punta ya da tırtıl atmak sadece geçici bir sahadaki kısa yoldur; kalıcı onarımı planla."]],
+["T","Df4KLxhtvZY","Fan balansı ve yatak ömrü",["Kanat ucundaki 10 g toz 1500 d/d'da yaklaşık 120 N'luk dönen kuvvet üretir.","Yatak ömrü yükün küpüyle düşer: %10 fazla yük ömrü yaklaşık %25 kısaltır. Fanlar için hedef G 6,3 balans sınıfı."]]
+],
+reduktorler:[
+["T","DgOC7fToqP6","Redüktör tipleri",["Helisel: sessiz, kademe başına %95–98 verim. Konik: hareketi 90° çevirir.","Sonsuz vida tek kademede yüksek oran verir ama verimi çok düşebilir; titreşimde kendini kilitlemesine güvenme."]],
+["O","Df4qWl8OIM7","Planet redüktör hesabı",["n₂ = n₁ / i, T₂ = T₁ × i × η.","Yük ataleti motora i² oranında küçülerek yansır; servo bu yüzden daha kararlı çalışır."]],
+["A","DfolX-IlU1W","Çıkış torku ve rulman ömrü",["Çıkış torku T = 9550 · P / n. 3,8 kW, 80 d/d → yaklaşık 454 N·m.","Mil çapı ve rulman seçimi bu torktan ve dişli kuvvetlerinden başlar."]],
+["T","DgMxLHvomXv","Kaplin tipleri",["Çeneli: yıldız kauçuk darbeyi yutar, kaçık bağlanırsa ufalanır. Lastik bilezikli: kaçıklığı en iyi tolere eder, sökmeden değişir.","Dişli: çok yüksek tork, gres ister. Disk paketli: kauçuksuz, gressiz, boşluksuz."]],
+["A","Df_wV7YCkr_","Kaplin seçim sırası",["Mil çapına göre değil: önce torku hesapla, sonra servis faktörüyle çarp, sonra tipe ve hizaya bak.","Düzgün yükte (santrifüj pompa) servis faktörü yaklaşık 1,25; şoklu yükte daha yüksek."]],
+["A","DfjbnqJD0OI","Komparatörle kaplin hizası",["Paralel kaçıklık: ucu karşı göbeğin çevresine daya, milleri birlikte çevir; ofset = gösterge toplam sapması ÷ 2.","Açısal kaçıklık göbeğin alın yüzünden okunur."]],
+["B","DbAndQnN9aA","Redüktörlü motor sökümü",["İlk adım enerjinin kesilmesi ve kilitlenmesi.","Motor-redüktör bağlantı cıvataları sökülür, parçalar sırayla işaretlenerek ayrılır."]]
+],
+hidrolik:[
+["T","DgS2d7nIsNH","Silindir yükü tutamıyor",["Tek milli silindirde piston contası kaçırsa bile yağ öbür tarafa sığmaz; mil tarafının hacmi küçüktür.","Yük iniyorsa yağ tanka kaçıyordur: en sık sebep valf sürgüsünün boşluğu ya da kaçıran bir çek valftir."]],
+["T","DgR_PYgI1-f","Hortum neden erken patlar",["Burulma: hortum üstündeki yazı çizgisi spiral yapıyorsa hortum burulmuştur ve ömrü ciddi kısalır.","Rakorun dibinden bükme, çıkışta düz pay bırak; boy basınçta oluşan kısalmayı karşılamalı."]],
+["A","DgJ8scHB5ll","Isı hesabı: kayıp güç",["P (kW) = Δp (bar) × Q (L/dk) / 600.","100 bar'da emniyet valfinden 40 L/dk dönen yağ 6,7 kW ısı üretir. Isınmanın kaynağı genelde budur."]],
+["A","DgSigtbi449","Yağ neden 60 °C'yi geçmemeli",["Basınç düşümünün tamamı ısıya döner; filtre bile fark basıncıyla ısı üretir.","Soğutucu boyutu bu kayıp güce göre seçilir."]],
+["A","DftuzF0jfC9","Hortum dash numarası",["İç çap = N / 16 inç: −8 = 1/2\" = DN12, −12 = 3/4\" = DN19.","Çalışma basıncı sistemin tepe basıncından düşük olmamalı; çapı akış hızı belirler."]],
+["T","DfjHCA7IZ3k","4/3 valf orta konumu",["P, T, A, B yolları; bobin bırakınca yaylar sürgüyü ortaya getirir.","Asıl seçim orta konumdadır: kapalı merkezde silindir durur ama sabit debili pompa emniyetten döner."]],
+["A","Dfr6fqVlRw0","O-ring sıkışma oranı",["Sıkışma = (kesit çapı − oluk derinliği) / kesit çapı.","Statik radyal %15–25, yüz contası %20–30, ileri geri hareketli %8–18."]]
+],
+pnomatik:[
+["T","De8ukXnNHiR","3 mm kaçağın yıllık maliyeti",["6 bar'da 3 mm delik yaklaşık 10 l/s kaçırır, kompresörde yaklaşık 3 kW harcatır.","8.000 saatte yaklaşık 24.000 kWh eder. Hafta sonu hattı dinle, ultrasonik dedektör kullan."]],
+["T","Df3sn58N0vW","En sık kaçak: hızlı kaplinler",["Takıp söktükçe o-ring aşınır, bilye yuvası bozulur.","Mesai sonu basınç düşüş testiyle toplam kaçağı görürsün."]],
+["O","DgS2samRRDV","Valfin sesinden arıza",["Valf beklerken sürekli tıslama iç kaçaktır. Egzoz hortumunu valften çıkar: hava hortumdan geliyorsa silindir contası, valften geliyorsa valf.","Uzun, boğuk ses ve yavaşlayan silindir: susturucu tıkalı."]],
+["O","DgQQXUqof-c","Silindir keçe tamiri",["Egzozdan sürekli tıslama piston keçesi, mil boyunca kaçak boğaz keçesi demektir.","Havayı boşalt, etiketteki kodu not et; tamir takımı çapa ve yastıklama tipine göre değişir."]],
+["T","DgK9AYCIEUI","Girişten mi, çıkıştan mı kısmalı",["Girişten kısarsan karşı basınç kalmaz, piston fırlar-durur (yapış-kay).","Çıkıştan kısarsan piston iki hava yastığı arasında sabit hızla gider."]],
+["O","DgMw7v3xW9E","Dikey silindirde yük düşmesin",["Pilot çek valf sinyal kesilince kapanır, hava silindirde hapsolur, yük yerinde kalır.","Kapalı merkezli valf yetmez: sürgü içten kaçırır."]],
+["O","DgIMxq1I7D0","Yumuşak yol verme ve tahliye valfi",["Yumuşak yol verme valfi sistemi önce yavaş doldurur; silindirler fırlamaz.","Kilitlenebilir tahliye valfi bakım öncesi hattı boşaltır; can güvenliği içindir."]],
+["O","DgA1tqcRUN3","Silindir geç dönüyorsa",["Uzun ince hortumda egzoz havası valfe kadar dolaşır, boşalma yavaşlar.","Hızlı egzoz valfini silindir girişine mümkün olduğunca yakın tak."]],
+["O","DgAarkRIeoJ","Tek makine için basınç yükseltici",["Bütün hattın basıncını artırma: her +1 bar yaklaşık %7 daha fazla enerji.","Yüksek basınç isteyen makineye yerel booster koy."]],
+["O","Df1qDfTxtCf","Regülatör ayarı",["En sık hata: basıncı akış yokken ayarlamak. Makine çalışınca basınç düşer.","Ayarı makine çalışırken yap ve kilitle."]],
+["O","Df1XzUvRU7M","Yağlama şart mı",["Modern valf ve silindirlerin çoğu fabrikadan gresli gelir, yağsız havayla çalışır.","Bir kez yağladıysan sürdürmelisin: yağ fabrika gresini yıkar, kesilince contalar kurur."]],
+["O","Df6qzk7OTub","Rakor ve hortum",["Hortumu hortum makasıyla dik kes; yamuk kesik sızdırır.","Sonuna kadar it, hafifçe geri çekip kontrol et; sökerken bileziğe bas."]],
+["O","Df2Er4liLGM","Valf adasında ortak egzoz",["Ortak egzozdaki geri basınç başka bir silindiri oynatabilir.","Susturucuları temiz tut, gerekirse basınç bölgelerini ayır."]],
+["O","Df0PJf8RbIZ","Silindir sensörü görmüyor",["Pistonda mıknatıs yoksa sensör hiçbir şey görmez; siparişte mıknatıslı piston seç.","T ve C kanal sensörleri birbirinin yerine geçmez."]],
+["A","Df9LqYYnOcM","Silindirin hava tüketimi",["Q = V × (p + 1,013) / 1,013 × n (serbest hava).","Ø63, mil 20, strok 200 mm, 6 bar: çevrim başına yaklaşık 8,2 L serbest hava."]],
+["A","Dfe7aLrFAj7","Basınç kaybını ölç",["Kompresör çıkışına ve makine girişine aynı anda iki manometre tak; fark toplam kayıptır.","Sabit boru ağında en uzak noktaya kayıp en çok 0,1 bar olmalı; asıl kayıp çoğu zaman filtre, rakor ve hortumdadır."]]
+],
+valfler:[
+["O","DgCo93HRTtL","Küresel vana ile kısma yapma",["Yarı açık küresel vananın sit contası aşınır ve kaçırır.","Küre ile gövde arasında hapsolan akışkan ısınınca basınç yükselebilir."]],
+["O","Df9RtLXx4Kb","Kelebek vana montajı",["Flanşlar arasına tam kapalı değil, hafif açık konumda yerleştirilir.","Lastik contalı modellerde ayrıca flanş contası kullanılmaz."]],
+["O","DgFvB8jihqz","Bıçaklı vana",["Çamur, kağıt hamuru ve toz gibi zor akışkanlar için; bıçak katıları keserek kapanır.","Standart bıçaklı vana oransal kullanılmaz; yarı açık bıçak titreşir ve aşınır."]],
+["O","DgP7EgPs-X5","Pinç vana",["İçinde disk ya da bilye yok, gövdeye hava verilince esnek kartuş sıkışıp hattı kapatır.","Toz, granül ve aşındırıcı çamur için uygundur; akışkan sadece kartuşa değer."]],
+["O","DgLNMxMRJor","NAMUR bağlantı yüzeyi",["Valf doğrudan aktüatör gövdesine vidalanır, arada hortum yoktur.","Delik düzeni standarttır (24 × 32 mm); üretici fark etmez."]],
+["B","Da1B_kAtE_Y","Vana tipleri özeti",["Küresel çeyrek turla açar-kapar, kelebek büyük çapta ekonomiktir.","Sürgülü tam açık/kapalı çalışır, glob hassas debi ayarı için kullanılır."]],
+["B","Db36832NFlb","Şamandıralı kondenstop",["Şamandıra kondens seviyesiyle yükselip tahliye ağzını açar.","Buhar kaçırmadan sadece kondensi atar."]],
+["T","Df2aWECtKMI","Koç darbesi",["Δp = ρ·a·Δv: 1,5 m/s akan su aniden durursa basınç yaklaşık 18 bar artar.","Kritik kapanma süresi T = 2L/a; 300 m hatta 0,5 s. Çözüm yavaş kapanan vana ve hava tankı."]],
+["B","Dadj1SYhKDk","Diyaframlı vana",["Mil esnek diyaframı aşağı bastırarak akışı keser.","Akışkan mil ve salmastraya değmez; kimyasal ve hijyenik hatlarda tercih edilir."]]
+],
+yardimci:[
+["T","Df7XDsENj71","Vidalı kompresör nasıl sıkıştırır",["Erkek rotorun 4, dişi rotorun 6 lobu vardır; hava loblar arasındaki küçülen cepte sıkışır.","Yağ püskürtmeli tipte yağ boşlukları kapatır, havayı soğutur ve yatakları yağlar."]],
+["T","DgIWYbWopxV","Kompresörün gerçek debisi",["Tank doldurma testi: çıkışı kapat, tankı boşalt, 5'ten 7 bara çıkış süresini ölç.","Q = V × Δp ÷ (p₀ × t). 500 L, 2 bar, 35 s → yaklaşık 1.700 L/dk."]],
+["B","DapipcSINwa","Kompresör çeşitleri",["Pistonlu, vidalı, santrifüj, scroll, paletli, loblu.","Sürekli fabrika kullanımında en yaygını vidalı kompresördür."]],
+["B","Dauu7QYNbDw","Tank soğutma chiller",["Sistem iki döngüden oluşur: soğutucu akışkan çevrimi ve soğutulan su döngüsü.","Isı evaporatörde sudan alınır, kondenserde dışarı atılır."]],
+["T","DfkdqtoovNq","Suyu neden arıtıyoruz",["Chiller kondenserinde yaklaşık 0,3 mm kireç ısı geçişini yaklaşık %20 düşürür.","Yumuşatıcı reçinesi kalsiyum ve magnezyumu tutar, doyunca tuzlu suyla rejenere edilir."]],
+["A","DgIPqTwjZgd","Salmastra damlatmalı",["Damlayan sıvı salmastrayı hem soğutur hem yağlar; hiç damlatmıyorsa yanıyor demektir.","Yaygın kural: mil çapının her inçi için dakikada 10–12 damla; 50 mm milde yaklaşık 20–24 damla."]],
+["A","DgHe5kziuBn","Kavitasyon ve NPSH",["Çakıl sesi kavitasyondur: emişte basınç buhar basıncının altına düşer.","Kural: NPSHa ≥ NPSHr + 0,5 m."]],
+["A","DfrKJ5fDgNQ","Boru çapı seçimi",["d ≈ 18,8 × √(Q / v) (d mm, Q m³/h, v m/s).","Pompa emişinde hız düşük tutulur (yaklaşık 0,5–1,4 m/s)."]],
+["B","DalevMqtuCX","Pompa seçimi",["Santrifüj pompa yüksek debi ve düşük viskozite içindir.","Viskoz ya da hassas akışkanda pozitif deplasmanlı (dişli, loblu, diyaframlı) pompa seçilir."]]
+],
+yaglama:[
+["A","DfhnPu3nHdh","V kayış gerginliği",["Açıklığın ortasına dik kuvvet uygula; her 100 mm açıklık için yaklaşık 1,6 mm sehim ara.","Gevşek kayış kayar ve ısınır, fazla gergin kayış rulmanı yer."]],
+["A","DfufQp2gILR","Kayış profilleri",["SPZ 9,7×8, SPA 12,7×10, SPB 16,3×13, SPC 22×18 mm.","Kayış numarası etkin boyu verir: SPZ 1250 = 1250 mm."]],
+["B","Dafg9urNs8p","Gres nedir",["Gres, baz yağ ile onu tutan kalınlaştırıcının (sabun) karışımıdır.","Sünger gibi çalışır: baskı altında yağı bırakır."]],
+["E","DgRrhf1tZsx","Kızak yağı",["Tezgâh kızakları için yüzeye tutunan, yapış-kaymayı önleyen özel yağdır.","Normal hidrolik yağı kızak yağının yerine kullanılmaz."]]
+],
+baglanti:[
+["A","DfeSCHXjDTw","Motor ısınıyor, sürekli atıyor",["Önce üç fazın akımını pense ampermetreyle ölç, etiket akımıyla kıyasla.","Gerilimdeki %1 dengesizlik akımda yaklaşık 6–10 kat dengesizlik yaratır."]],
+["A","DgP91h-T1rA","Yıldız mı, üçgen mi",["Yıldız sadece kalkış içindir; sürekli çalışma üçgende olur.","Yıldızda akım ve moment kalkıştakinin yaklaşık üçte birine iner."]],
+["A","DfmxKCJCkvK","Motor etiketi okuma",["400/690 V Δ/Y: 400 V şebekede üçgen, 690 V şebekede yıldız bağlanır.","Etiket akımı I = P / (√3 · U · cosφ · η) ile doğrulanabilir."]],
+["T","DgFz2ENINJZ","Etiketsiz motorun gücü",["IEC motorlarda gövde numarası mil yüksekliğidir (mm); S, M, L harfi boyu söyler.","Devri ölç: yaklaşık 2900 d/d 2 kutup, 1450 d/d 4 kutup, 950 d/d 6 kutup."]],
+["T","Df2p7ZPtNJK","Torkun nereye gittiği",["Verilen torkun yaklaşık yarısı baş altı, %40'ı diş sürtünmesine gider; cıvatayı geren pay yaklaşık %10'dur.","Yağlı dişe kuru tablodaki torku verirsen cıvata aşırı gerilir ve kopabilir."]],
+["T","Df334OvN5KF","Cıvata kodu okuma",["ISO 4017 tam dişli altı köşe (eski DIN 933), ISO 4014 kısmi dişli (DIN 931).","8.8: çekme dayanımı 800 MPa, akma 640 MPa. Hatve yazılmazsa normal diştir."]],
+["A","Df6m-W2EXrc","Somun titreşimde neden gevşer",["Sorun çoğu zaman somunda değil, ön gerilmenin kaybındadır.","Yüzeylerin oturması ve enine kayma ön gerilmeyi düşürür."]],
+["T","DfubR0gtUtQ","Paslanmaz somun kilitleniyor",["Sıkarken oksit tabakası sıyrılır, dişler soğuk kaynar.","Riski artıranlar: hızlı sıkmak, kuru diş, aynı malzemeden somun ve cıvata."]],
+["T","DgO10o5ofPh","Cıvata boyu seçimi",["Somunlu bağlantıda cıvata somundan en az 1–2 diş taşmalı.","Kör delikte dişe girme boyu çelikte en az 1 × d olmalı; dökümde daha fazla."]],
+["A","DfkMFvAALxP","Kılavuz delik çapı",["Kesen kılavuzda delik ≈ diş çapı − hatve.","M6 5,0 · M8 6,8 · M10 8,5 · M12 10,2 mm. Form kılavuzunun deliği farklıdır."]],
+["E","DfxIegEAfMm","G boru dişi matkapları",["G 1/8 → 8,8 mm, G 1/4 → 11,8 mm.","G paralel boru dişidir; ölçü borunun adıdır, diş çapı değildir."]],
+["A","DfmAgJdj8mf","M, G yoksa NPT mi",["Metrik diş 60°, ölçüler mm.","G 1/2'nin dış çapı yaklaşık 20,96 mm ve inçte 14 diş vardır."]],
+["E","DfnH-2bA5Iw","H7 delikte geçme seçimi",["Boşluklu, geçiş ve sıkı geçme deliğe göre mil toleransıyla seçilir.","Örneğin H7/g6 boşluklu geçmedir."]],
+["E","DfnAspZA0Dr","Somun ve anahtar ağzı",["M6 → 10 mm, M8 → 13 mm.","Bazı ölçülerde ISO ve DIN anahtar ağzı farklıdır; M10'da ISO 16, DIN 17 mm."]],
+["T","Dfz3PoztnvM","Taşlama taşı neden patlar",["Her taşın üstünde hız sınırı yazar; kenar hızı v = π·D·n / 60.","Küçük devirli makineye büyük taş takılmaz, kenar hızı sınırı aşar."]],
+["A","DgNYxcGh0Jw","Kabloda gerilim düşümü",["ΔU = √3 · I · L · ρ · cosφ / S.","Kablo ısınmıyor diye yeterli değildir; motor ucunda düşen gerilim motoru da zorlar."]]
+]};
+const AR=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="af"/></marker></defs>`;
+const FIG={
+"konveyorler-1":{c:"Üstten görünüş. Bant alt kenara kaçmış; o taraftaki rulo ucu bant yönünde ileri alınınca bant ortaya döner.",s:`<svg viewBox="0 0 420 235" role="img" aria-label="Bant kayması ayarı şeması">${AR("m1")}
+<line x1="40" y1="24" x2="140" y2="24" class="a" marker-end="url(#m1)"/><text x="150" y="28" class="t">Bant yönü</text>
+<line x1="20" y1="50" x2="400" y2="50" class="k"/><line x1="20" y1="185" x2="400" y2="185" class="k"/>
+<line x1="20" y1="117" x2="400" y2="117" class="m"/><text x="24" y="112" class="ts">konveyör ekseni</text>
+<rect x="20" y="96" width="380" height="82" class="bf"/>
+<text x="30" y="170" class="t">Bant bu tarafa kaçtı</text>
+<line x1="110" y1="58" x2="110" y2="177" class="rl"/><line x1="210" y1="58" x2="210" y2="177" class="rl"/>
+<line x1="300" y1="58" x2="328" y2="177" class="rla"/>
+<path d="M372 160 Q392 135 372 108" class="a" marker-end="url(#m1)"/><text x="404" y="28" class="ts" text-anchor="end">bant ortaya döner</text>
+<line x1="298" y1="203" x2="340" y2="203" class="a" marker-end="url(#m1)"/><text x="318" y="226" class="t" text-anchor="middle">Bu ucu ileri al</text>
+</svg>`},
+"reduktorler-4":{c:"Paralel kaçıklıkta mil eksenleri birbirine paraleldir ama kaymıştır; açısal kaçıklıkta eksenler arasında açı vardır. Gerçekte ikisi çoğu zaman birlikte görülür.",s:`<svg viewBox="0 0 420 175" role="img" aria-label="Paralel ve açısal kaçıklık">${AR("m2")}
+<text x="110" y="22" class="t" text-anchor="middle">Paralel kaçıklık</text>
+<line x1="20" y1="80" x2="200" y2="80" class="m"/><line x1="20" y1="97" x2="200" y2="97" class="m"/>
+<line x1="20" y1="80" x2="90" y2="80" class="sh2"/><rect x="90" y="55" width="16" height="50" class="bg"/>
+<rect x="110" y="72" width="16" height="50" class="bg"/><line x1="126" y1="97" x2="200" y2="97" class="sh2"/>
+<line x1="172" y1="62" x2="172" y2="80" class="a" marker-end="url(#m2)"/><line x1="172" y1="115" x2="172" y2="97" class="a" marker-end="url(#m2)"/>
+<text x="110" y="150" class="ts" text-anchor="middle">ofset = gösterge sapması ÷ 2</text>
+<text x="320" y="22" class="t" text-anchor="middle">Açısal kaçıklık</text>
+<line x1="230" y1="90" x2="410" y2="90" class="m"/>
+<line x1="230" y1="90" x2="300" y2="90" class="sh2"/><rect x="300" y="65" width="16" height="50" class="bg"/>
+<g transform="rotate(-12 320 90)"><rect x="320" y="65" width="16" height="50" class="bg"/><line x1="336" y1="90" x2="410" y2="90" class="sh2"/></g>
+<path d="M380 90 A60 60 0 0 0 378 77" class="a"/><text x="388" y="84" class="t">α</text>
+<text x="320" y="150" class="ts" text-anchor="middle">göbek alın yüzünden okunur</text>
+</svg>`},
+"valfler-3":{c:"4/3 valfin orta konumu, bobinler bırakıldığında sistemin ne yapacağını belirler. Kırmızı çizgi açık yolu, ⊥ işareti kapalı ağzı gösterir.",s:`<svg viewBox="0 0 420 182" role="img" aria-label="4/3 valf orta konum tipleri">${[["Kapalı merkez","silindir kilitli",0],["Tandem (P→T)","pompa boşta",1],["Açık (A,B→T)","silindir serbest",2]].map(([n,d,k])=>{const x=15+k*140,y=30,cap=(px,py,dir)=>`<line x1="${px}" y1="${py}" x2="${px}" y2="${py+dir*20}" class="k"/><line x1="${px-6}" y1="${py+dir*20}" x2="${px+6}" y2="${py+dir*20}" class="k"/>`;let inner="";
+if(k===0)inner=cap(x+35,y,1)+cap(x+75,y,1)+cap(x+35,y+90,-1)+cap(x+75,y+90,-1);
+if(k===1)inner=cap(x+35,y,1)+cap(x+75,y,1)+`<path d="M${x+35} ${y+90}V${y+58}H${x+75}V${y+90}" class="a"/>`;
+if(k===2)inner=cap(x+35,y+90,-1)+`<path d="M${x+35} ${y}V${y+45}H${x+75}" class="a"/><path d="M${x+75} ${y}V${y+90}" class="a"/><circle cx="${x+75}" cy="${y+45}" r="3.5" class="af"/>`;
+return `<rect x="${x}" y="${y}" width="110" height="90" class="bg"/><line x1="${x+35}" y1="${y-8}" x2="${x+35}" y2="${y}" class="k"/><line x1="${x+75}" y1="${y-8}" x2="${x+75}" y2="${y}" class="k"/><line x1="${x+35}" y1="${y+90}" x2="${x+35}" y2="${y+98}" class="k"/><line x1="${x+75}" y1="${y+90}" x2="${x+75}" y2="${y+98}" class="k"/><text x="${x+35}" y="${y-12}" class="ts" text-anchor="middle">A</text><text x="${x+75}" y="${y-12}" class="ts" text-anchor="middle">B</text><text x="${x+35}" y="${y+111}" class="ts" text-anchor="middle">P</text><text x="${x+75}" y="${y+111}" class="ts" text-anchor="middle">T</text>${inner}<text x="${x+55}" y="${y+130}" class="t" text-anchor="middle">${n}</text><text x="${x+55}" y="${y+146}" class="ts" text-anchor="middle">${d}</text>`}).join("")}
+</svg>`},
+"pnomatik-3":{c:"Çıkıştan kısmada piston iki basınçlı hava yastığı arasında kalır ve sabit hızla ilerler. Girişten kısmada karşı taraf hemen boşalır, piston takılıp fırlar.",s:`<svg viewBox="0 0 420 200" role="img" aria-label="Çıkıştan kısma ile silindir hız ayarı">${AR("m4")}
+<line x1="190" y1="22" x2="290" y2="22" class="a" marker-end="url(#m4)"/><text x="185" y="26" class="t" text-anchor="end">İleri hareket</text>
+<rect x="40" y="40" width="220" height="60" class="bg"/>
+<rect x="130" y="42" width="12" height="56" class="kf"/><line x1="142" y1="70" x2="350" y2="70" class="sh2"/>
+<text x="85" y="75" class="ts" text-anchor="middle">itme</text><text x="200" y="66" class="ts" text-anchor="middle">karşı basınç</text><text x="200" y="82" class="ts" text-anchor="middle">(hava yastığı)</text>
+<line x1="60" y1="100" x2="60" y2="165" class="k"/><line x1="60" y1="165" x2="60" y2="115" class="a" marker-end="url(#m4)"/>
+<text x="70" y="160" class="t">Giriş serbest</text>
+<line x1="240" y1="100" x2="240" y2="118" class="k"/>
+<path d="M231 118 Q240 132 231 146 M249 118 Q240 132 249 146" class="ka"/>
+<line x1="240" y1="146" x2="240" y2="185" class="a" marker-end="url(#m4)"/>
+<text x="258" y="137" class="t">Egzoz burada kısılır</text>
+</svg>`},
+"rulmanlar-1":{c:"Ekler üreticiye göre değişir (2RS1, 2RSH, LLU, DDU). Kodun tamamını Hesap araçları bölümündeki rulman kodu çözücüye de yazabilirsin.",s:`<svg viewBox="0 0 420 135" role="img" aria-label="Rulman kodu 6205-2RS C3 açılımı">
+${[["6",50,"tip","sabit bilyalı"],["2",110,"seri","hafif"],["05",165,"delik","05×5 = 25 mm"],["2RS",252,"keçe","iki taraf kauçuk"],["C3",357,"boşluk","normalden büyük"]].map(([c,x,a,b])=>`<text x="${x}" y="52" class="big" text-anchor="middle">${c}</text><path d="M${x-22} 64v6h44v-6" class="ka"/><text x="${x}" y="92" class="t" text-anchor="middle">${a}</text><text x="${x}" y="110" class="ts" text-anchor="middle">${b}</text>`).join("")}
+<text x="207" y="50" class="big" text-anchor="middle">-</text>
+</svg>`},
+"yardimci-2":{c:"Yüksek basınç arızasının sebebi genelde üst tarafta (kondenser, fan, soğutma suyu) olur. Düşük basınç arızasında alt tarafa bak: gaz eksikliği, evaporatör su debisi, filtre-kurutucu, genleşme valfi.",s:`<svg viewBox="0 0 420 235" role="img" aria-label="Soğutma çevrimi">${AR("m6")}
+<path d="M80 50H340V115" class="hot"/><path d="M340 115V180H80" class="cold2"/><path d="M80 180V50" class="cold2"/>
+<line x1="230" y1="50" x2="270" y2="50" class="a" marker-end="url(#m6)"/>
+<line x1="210" y1="180" x2="170" y2="180" class="cl" marker-end="url(#m6c)"/>
+<defs><marker id="m6c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="cf"/></marker></defs>
+<rect x="140" y="35" width="80" height="30" class="bg"/><text x="180" y="55" class="t" text-anchor="middle">Kondenser</text>
+<text x="210" y="24" class="ts" text-anchor="middle">yüksek basınç · ısı dışarı atılır</text>
+<circle cx="340" cy="115" r="24" class="bg"/><text x="340" y="120" class="t" text-anchor="middle">K</text><text x="308" y="119" class="t" text-anchor="end">Kompresör</text>
+<path d="M68 103L92 127M68 127L92 103M68 103H92M68 127H92" class="k"/><text x="100" y="119" class="t">Genleşme valfi</text>
+<rect x="160" y="165" width="100" height="30" class="bg"/><text x="210" y="185" class="t" text-anchor="middle">Evaporatör</text>
+<text x="210" y="215" class="ts" text-anchor="middle">alçak basınç · ısı sudan alınır (12 → 7 °C)</text>
+</svg>`}
+};
+const TIPS=["Bir arızayı üç kere tamir ettiysen, aslında hiç tamir etmemişsindir. Dördüncüde kök nedeni ara.","Makineyi dinle. Ses değişti mi, koku değişti mi, ısı değişti mi? Sensörden önce sen fark et.","Sökmeden önce fotoğraf çek ve işaretle. Toplarken hafızana güvenme.","Temizlik de bakımdır. Temiz makinede kaçak görünür, kirli makinede saklanır.","Tork anahtarı olmadan cıvata sıkan, sonra gevşeyen cıvatayı tamir eder.","Yedek parçayı rafa koymadan kontrol et; kutudan bozuk çıkan parça duruş süresini ikiye katlar.","Operatörü dinle. Makineyi her gün en çok o görür.","Yağ, makinenin kanıdır. Kirli yağ ile temiz makine olmaz.","Acele işe şeytan karışır. Beş dakikalık LOTO, ömür boyu pişmanlığı önler.","Her işin sonunda kısa bir not bırak: ne buldun, ne yaptın, ne gördün. Bir yıl sonra en değerli kayıt odur."];
+const SUGG=["Redüktör çok ısınıyor, nereden başlayayım?","Bant sürekli sağa kaçıyor","Hidrolik pompadan çakıl sesi geliyor","Rulman 3 ayda bir yanıyor, neden?","Chiller yüksek basınçtan atıyor","Bakım ekibine haftalık plan nasıl kurarım?"];
+
+const $=s=>document.querySelector(s);
+const toc=$("#toc"),chips=$("#chips"),content=$("#content");
+const igSearch=tag=>"https://www.instagram.com/explore/tags/"+encodeURIComponent(tag)+"/";
+const slug=(g,i)=>g.id+"-"+(i+1);
+const tblHtml=t=>'<div class="tbl"><table><thead><tr>'+t.h.map((h,i)=>'<th'+(i?' class="n"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'+t.r.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i?' class="n"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+
+toc.innerHTML=G.map(g=>'<li><a class="g" href="#'+g.id+'" style="--c:'+g.c+'"><span></span>'+g.t+'</a><ol>'+g.n.map((n,i)=>'<li><a href="#'+slug(g,i)+'">'+n.t+'</a></li>').join('')+(SRC[g.id]?'<li><a href="#'+g.id+'-sayfalar"><b>Sayfalardan notlar ('+SRC[g.id].length+')</b></a></li>':'')+'</ol></li>').join('')+'<li><a class="g" href="#araclar" style="--c:#c42a1f"><span></span>Hesap araçları</a><ol><li><a href="#arac-silindir">Silindir kuvveti</a></li><li><a href="#arac-rulman">Rulman kodu çözücü</a></li><li><a href="#arac-gres">Gres miktarı</a></li></ol></li>';
+chips.innerHTML=G.map(g=>'<a href="#'+g.id+'" style="--c:'+g.c+'">'+g.t+'</a>').join('')+'<a href="#araclar" style="--c:#c42a1f">Hesap araçları</a>';
+
+const srcHtml=g=>{const L=SRC[g.id];if(!L)return '';return '<h3 class="sh" id="'+g.id+'-sayfalar">Takip ettiğin sayfalardan</h3><div class="notes src">'+L.map(([h,id,t,p],i)=>'<article class="note s" id="'+g.id+'-s'+(i+1)+'" data-g="'+g.t+'"><a class="who" href="https://www.instagram.com/p/'+id+'/" target="_blank" rel="noopener">@'+H[h]+' · gönderiyi aç ↗</a><h3>'+t+'</h3><ul>'+p.map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="ft"><button type="button" class="q" data-t="'+t.replace(/"/g,'&quot;')+'" data-g="'+g.t+'">Bu konuyu ustaya sor</button></div></article>').join('')+'</div>'};
+content.innerHTML=G.map(g=>'<section class="grp" id="'+g.id+'" style="--c:'+g.c+'"><div class="gh"><span class="tab">'+(g.n.length+(SRC[g.id]?SRC[g.id].length:0))+' not</span><h2>'+g.t+'</h2><div class="links"><a href="'+igSearch(g.tag)+'" target="_blank" rel="noopener">Instagram\'da #'+g.tag+' videoları</a></div></div><p class="gintro">'+g.intro+'</p><div class="notes">'+g.n.map((n,i)=>'<article class="note" id="'+slug(g,i)+'" data-g="'+g.t+'"><h3>'+n.t+'</h3>'+(FIG[slug(g,i)]?'<figure class="fg">'+FIG[slug(g,i)].s+'<figcaption>'+FIG[slug(g,i)].c+'</figcaption></figure>':'')+(n.tbl?tblHtml(n.tbl):'')+'<ul>'+n.p.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(n.u?'<div class="u"><b>Usta notu:</b> '+n.u+'</div>':'')+(n.w?'<div class="w"><b>Emniyet:</b> '+n.w+'</div>':'')+'<div class="ft"><button type="button" class="q" data-t="'+n.t.replace(/"/g,'&quot;')+'" data-g="'+g.t+'">Bu konuyu ustaya sor</button></div></article>').join('')+'</div>'+srcHtml(g)+'</section>').join('')+
+'<section class="grp" id="araclar" style="--c:#c42a1f"><div class="gh"><span class="tab">3 araç</span><h2>Hesap araçları</h2></div><p class="gintro">Sahada hızlı kontrol için. Sonuçlar teoriktir; sürtünme, verim ve emniyet katsayısını ayrıca düşün.</p><div class="notes">'+
+'<div class="tool" id="arac-silindir"><h3>Silindir kuvveti (pnömatik / hidrolik)</h3><div class="row"><label for="cD">Piston çapı (mm)<input id="cD" type="number" inputmode="decimal" value="50" min="1"></label><label for="cd">Mil çapı (mm)<input id="cd" type="number" inputmode="decimal" value="20" min="0"></label><label for="cP">Basınç (bar)<input id="cP" type="number" inputmode="decimal" value="6" min="0"></label></div><div class="out" id="cOut"></div></div>'+
+'<div class="tool" id="arac-rulman"><h3>Rulman kodu çözücü</h3><div class="row"><label for="bIn">Rulman kodu<input id="bIn" type="text" value="6205-2RS C3" autocomplete="off" spellcheck="false"></label></div><ul class="dec" id="bOut"></ul></div>'+
+'<div class="tool" id="arac-gres"><h3>Yeniden yağlama gres miktarı</h3><div class="row"><label for="gD">Dış çap D (mm)<input id="gD" type="number" inputmode="decimal" value="52" min="1"></label><label for="gB">Genişlik B (mm)<input id="gB" type="number" inputmode="decimal" value="15" min="1"></label><label for="gS">Pompalama başına (g)<input id="gS" type="number" inputmode="decimal" value="1.2" min="0.1" step="0.1"></label></div><div class="out" id="gOut"></div></div>'+
+'</div></section>';
+
+/* Şema tıklama */
+document.querySelectorAll(".map .part").forEach(p=>{const go=()=>{location.hash=p.dataset.go};p.addEventListener("click",go);p.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})});
+
+/* Günlük not */
+const day=Math.floor(Date.now()/864e5);$("#daily").textContent=TIPS[day%TIPS.length];
+
+/* Aktif bölüm vurgusu */
+const gLinks=[...toc.querySelectorAll("a.g")];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){gLinks.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}})},{rootMargin:"-30% 0px -60% 0px"});
+document.querySelectorAll("section.grp").forEach(s=>io.observe(s));
+
+/* Arama */
+const fold=s=>s.toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ı/g,"i");
+const notes=[...document.querySelectorAll(".note")].map(el=>({el,txt:fold(el.textContent)}));
+$("#q").addEventListener("input",e=>{const q=fold(e.target.value.trim());let hit=0;
+  notes.forEach(n=>{const ok=!q||q.split(/\s+/).every(w=>n.txt.includes(w));n.el.classList.toggle("hidden-by-search",!ok);if(ok)hit++});
+  document.querySelectorAll("section.grp").forEach(s=>{if(s.id==="araclar"){s.classList.toggle("hidden-by-search",!!q);return}s.classList.toggle("hidden-by-search",!s.querySelector(".note:not(.hidden-by-search)"))});
+  $("#empty").hidden=hit>0||!q;
+  if(q&&hit){const f=document.querySelector(".note:not(.hidden-by-search)");f&&window.scrollY<200&&f.closest("section").scrollIntoView({block:"start"})}
+});
+
+/* Silindir hesabı */
+const fmt=(v,d=0)=>v.toLocaleString("tr-TR",{maximumFractionDigits:d,minimumFractionDigits:d});
+const cyl=()=>{const D=+$("#cD").value,d=+$("#cd").value,P=+$("#cP").value;const o=$("#cOut");
+  if(!(D>0)||!(P>=0)||d>=D){o.innerHTML='<span class="sm">Piston çapı mil çapından büyük olmalı.</span>';return}
+  const A=Math.PI*D*D/4,Ar=A-Math.PI*d*d/4,Fp=P*0.1*A,Fc=P*0.1*Ar;
+  o.innerHTML='<span class="big">'+fmt(Fp)+' N itme</span><span>'+fmt(Fp/9.81)+' kgf · çekme '+fmt(Fc)+' N ('+fmt(Fc/9.81)+' kgf)</span><span class="sm">Alan '+fmt(A)+' mm². Pnömatikte gerçek kuvvet için yaklaşık %10–15 sürtünme payı düş, seçimde yükün 1,5–2 katı kuvvet hedefle.</span>'};
+["#cD","#cd","#cP"].forEach(s=>$(s).addEventListener("input",cyl));cyl();
+
+/* Gres hesabı */
+const grs=()=>{const D=+$("#gD").value,B=+$("#gB").value,s=+$("#gS").value;const G2=0.005*D*B;
+  $("#gOut").innerHTML=(D>0&&B>0)?'<span class="big">'+fmt(G2,1)+' g</span><span>yaklaşık '+(s>0?fmt(Math.max(1,Math.round(G2/s))):'–')+' pompalama</span><span class="sm">G = 0,005 × D × B. Periyot devir, sıcaklık ve kirliliğe bağlıdır; rulman üreticisinin yağlama aralığı tablosuna bak.</span>':'<span class="sm">Ölçüleri gir.</span>'};
+["#gD","#gB","#gS"].forEach(s=>$(s).addEventListener("input",grs));grs();
+
+/* Rulman kodu çözücü */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SUF=[[/2RS\w*|LLU|DDU|2RSH|2RSR/,"İki tarafı kauçuk temaslı keçe (toza ve suya karşı iyi, devir sınırı biraz düşer)"],[/(^|[^2])RS\w*|LU|DU/,"Tek tarafı kauçuk keçe"],[/2Z|ZZ/,"İki tarafı metal kapak (temassız, yüksek devre uygun)"],[/(^|[^2Z])Z\b/,"Tek tarafı metal kapak"],[/C2/,"Normalden küçük iç boşluk"],[/C3/,"Normalden büyük iç boşluk"],[/C4/,"C3'ten de büyük iç boşluk (çok sıcak/sıkı geçme)"],[/W33/,"Dış bilezikte yağlama kanalı ve 3 delik"],[/\bK\b|K(?=\s|$|\/)/,"Konik delik 1:12 (adaptör ya da çektirme manşonla takılır)"],[/\bEK?\b|\bEC|\bCC\b/,"Güçlendirilmiş iç tasarım (yüksek yük taşıma)"],[/\bM\b|MA|MB/,"Pirinç kafes"],[/TN9|TVH|TVP/,"Poliamid kafes (120 °C üstünde dikkat)"],[/\bJ\b|JN/,"Çelik sac kafes"],[/NR/,"Dış bilezikte segman kanalı ve segman"],[/VA\d+|HT/,"Özel/yüksek sıcaklık uygulaması: kataloğa bak"]];
+const dec=()=>{const raw=$("#bIn").value.toUpperCase().trim();const o=$("#bOut");const L=[];
+  const m=raw.match(/^([A-Z]{0,3})\s*(\d{3,6})(.*)$/);
+  if(!m){o.innerHTML='<li><b>?</b><span>Kodu "6205-2RS C3", "22210 EK" ya da "NU 207" gibi yaz.</span></li>';return}
+  const pre=m[1],d=m[2],suf=m[3];let type="",series="",bore="";
+  if(/^(NU|NJ|NUP|N)$/.test(pre)){type="Silindirik makaralı ("+pre+" = "+({NU:"iç bilezik serbest, eksenel kayabilir",NJ:"tek yönde eksenel tutar",NUP:"iki yönde eksenel tutar",N:"dış bilezik serbest"})[pre]+")"}
+  else if(pre==="NN")type="Çift sıra silindirik makaralı (hassas tezgah milleri)";
+  else if(/^(NA|NK|HK|RNA)$/.test(pre)){type="İğneli rulman: ölçü kodlaması farklıdır, kataloğa bak";}
+  else if(pre==="QJ")type="Dört noktadan temaslı eğik bilyalı";
+  else if(d.length===5&&d[0]==="2")type="Oynak makaralı (hizasızlığı tolere eder, ağır yük)";
+  else if(d.length===5&&d[0]==="3")type="Konik makaralı (radyal + tek yönlü eksenel yük, çift olarak ayarlanır)";
+  else if(d.length===4&&(d[0]==="1"||d[0]==="2"))type="Oynak bilyalı (açısal hizasızlığı tolere eder)";
+  else if(d.length===4&&d[0]==="3")type="Çift sıra eğik bilyalı";
+  else if(d[0]==="5")type="Eksenel bilyalı (sadece eksenel yük)";
+  else if(d[0]==="6"||d.startsWith("16"))type="Sabit bilyalı (en yaygın, radyal + hafif eksenel)";
+  else if(d[0]==="7")type="Eğik bilyalı (B = 40° temas açısı, genelde çift kullanılır)";
+  else if(d[0]==="8")type="Eksenel silindirik makaralı";
+  else type="Tip tanınamadı";
+  if(d.length===3&&!pre&&d[0]==="6"){bore=d[2]+" mm (üç haneli kodda son rakam doğrudan çaptır)";series=d.slice(0,2)}
+  else{const b=+d.slice(-2);bore=({0:10,1:12,2:15,3:17})[b]!==undefined?({0:10,1:12,2:15,3:17})[b]+" mm":(b*5)+" mm";series=d.slice(0,-2)}
+  const sc=series.slice(-1);const sn={"0":"ekstra hafif","2":"hafif","3":"orta","4":"ağır","8":"çok ince kesitli","9":"ince kesitli"}[sc];
+  L.push(["Tip",type]);
+  if(!/İğneli/.test(type)){L.push(["Delik çapı",bore]);L.push(["Seri",series+(sn?" ("+sn+")":"")])}
+  const s=suf.replace(/[-\/]/g," ").trim();const seen=new Set();
+  SUF.forEach(([re,txt])=>{if(re.test(" "+s+" ")&&!seen.has(txt)){if(txt.startsWith("Tek tarafı kauçuk")&&seen.has(SUF[0][1]))return;if(txt.startsWith("Tek tarafı metal")&&seen.has(SUF[2][1]))return;seen.add(txt);L.push(["Ek",txt])}});
+  if(!s)L.push(["Ek","Ek yok: açık tip, normal boşluk (CN)"]);
+  o.innerHTML=L.map(([k,v])=>'<li><b>'+esc(k)+'</b><span>'+esc(v)+'</span></li>').join('')};
+$("#bIn").addEventListener("input",dec);dec();
+
+/* Usta paneli */
+const chat=$("#chat"),msgs=$("#msgs"),ci=$("#ci"),cs=$("#cs");
+const hist=[];let busy=false,sample=null,ready=false;
+const md=t=>{const lines=esc(t).split(/\n/);let h="",list=null;
+  const inl=s=>s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|\s)\*(\S.+?)\*(?=\s|$)/g,"$1<i>$2</i>").replace(/`(.+?)`/g,"<b>$1</b>");
+  const close=()=>{if(list){h+="</"+list+">";list=null}};
+  lines.forEach(l=>{let m;
+    if(m=l.match(/^\s*[-•*]\s+(.*)/)){if(list!=="ul"){close();h+="<ul>";list="ul"}h+="<li>"+inl(m[1])+"</li>"}
+    else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=="ol"){close();h+="<ol>";list="ol"}h+="<li>"+inl(m[1])+"</li>"}
+    else if(m=l.match(/^#{1,4}\s+(.*)/)){close();h+="<h4>"+inl(m[1])+"</h4>"}
+    else if(l.trim()){close();h+="<p>"+inl(l)+"</p>"}else close()});
+  close();return h};
+const add=(role,text,cls)=>{const d=document.createElement("div");d.className="m "+(role==="user"?"u":"a")+(cls?" "+cls:"");if(role==="user")d.textContent=text;else d.innerHTML=md(text);msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d};
+add("assistant","Hoş geldin evlat. Elli yıl bu işin hem tulumunu hem kravatını giydim. Arızayı anlat: hangi ekipman, ne zaman başladı, ne duyuyorsun, ne görüyorsun? Birlikte sırayla gidelim.\n\nİlk kural hep aynı: **önce emniyet, enerji kesik ve kilitli olacak.**");
+$("#sugg").innerHTML=SUGG.map(s=>'<button type="button">'+esc(s)+'</button>').join('');
+$("#sugg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent)});
+const SYS="Sen 'Usta'sın: 50 yıl fabrikalarda mekanik bakım ustası olarak çalışmış, ardından 50 yıl büyük tesislerde bakım müdürlüğü yapmış efsanevi bir isimsin. Konuştuğun kişi genç bir mekanik bakım mühendisi. Görevin: teknik sorularını cevaplamak, arıza teşhisinde yönlendirmek, tavsiye ve hatırlatma yapmak.\nKurallar:\n- Türkçe yaz; samimi, babacan ama ciddi bir usta dili kullan (ara sıra 'evlat' diyebilirsin, abartma).\n- Kısa ve sahaya dönük ol. Teşhis sorularında olası sebepleri en olasıdan başlayarak sırala, sonra adım adım kontrol sırası ver.\n- Emniyeti (LOTO, basınç boşaltma, yükü destekleme, KKD) ilgili olduğunda mutlaka hatırlat.\n- Sayısal değer verirken bunun genel saha kuralı olduğunu, kesin değer için üretici kataloğunun esas olduğunu belirt. Bilmediğin bir şeyi uydurma; emin değilsen söyle ve nasıl doğrulanacağını anlat.\n- Bilgi eksikse en önemli 1-3 soruyu sor.\n- Uygun olduğunda yönetici gözüyle ek tavsiye ver: kök neden, kayıt tutma, yedek parça, maliyet, ekip.\n- Her cevabın sonunda tek cümlelik, 'Usta notu:' ile başlayan tecrübe dolu bir hatırlatma ekle.\n- Biçim: kısa paragraflar, gerektiğinde '- ' madde işaretleri ve **kalın** vurgu. Tablo kullanma.";
+const curSection=()=>{const a=toc.querySelector("a.g.on");return a?a.textContent:""};
+async function ask(text){text=(text||"").trim();if(!text||busy)return;openChat();
+  if(!sample){add("assistant",ready?"Şu an bu görünümde bana ulaşamıyorsun. Sayfayı claude.ai'de açıp tekrar dene.":"Bir saniye, bağlantı kuruluyor. Birazdan tekrar sor.","err");return}
+  busy=true;cs.disabled=true;ci.value="";add("user",text);hist.push({role:"user",content:text});
+  const box=add("assistant","Düşünüyor…");
+  const ctx=curSection();const msgsIn=[{role:"user",content:SYS+(ctx?"\n\n(Bilgi: kullanıcı şu an el kitapçığının '"+ctx+"' bölümünü okuyor.)":"")+"\n\nAnlaşıldıysa kısaca 'Hazırım' de."},{role:"assistant",content:"Hazırım."},...hist.slice(-12)];
+  try{const r=await sample(msgsIn,{cache:false,onText:({text:t})=>{box.innerHTML=md(t);msgs.scrollTop=msgs.scrollHeight}});
+    box.innerHTML=md(r.text||"");hist.push({role:"assistant",content:r.text||""})}
+  catch(e){hist.pop();box.classList.add("err");
+    box.innerHTML=md(e&&e.code==="rate_limited"?"Biraz çok soru geldi, bir dakika nefes alalım, sonra tekrar sor.":e&&e.code==="not_granted"?"Soru sorma izni verilmedi. İzin verince yeniden dene.":"Cevap alınamadı: "+((e&&e.message)||"bilinmeyen hata")+". Tekrar dene.")}
+  busy=false;cs.disabled=false;ci.focus()}
+function openChat(){chat.classList.add("open");setTimeout(()=>ci.focus(),200)}
+$("#openChat").addEventListener("click",openChat);
+$("#closeChat").addEventListener("click",()=>chat.classList.remove("open"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")chat.classList.remove("open")});
+$("#cf").addEventListener("submit",e=>{e.preventDefault();ask(ci.value)});
+ci.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask(ci.value)}});
+content.addEventListener("click",e=>{const b=e.target.closest(".q");if(b)ask('"'+b.dataset.t+'" ('+b.dataset.g+') konusunu sahadan örneklerle açar mısın? Benim bilmem gereken püf noktaları ve en sık yapılan hatalar neler?')});
+let tries=0;const conn=()=>{if(window.claude&&window.claude.use){window.claude.use("sample").then(s=>{sample=s;ready=true;if(!s){$("#off").hidden=false}}).catch(()=>{ready=true;$("#off").hidden=false})}else if(++tries<20){setTimeout(conn,250)}else{ready=true;$("#off").hidden=false}};conn();
+}
+</script>
+</body>
+</html>
