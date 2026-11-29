@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bakım El Kitabı</title>
+<meta name="theme-color" content="#c42a1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bakım">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
@@ -903,5 +910,6 @@ content.addEventListener("click",e=>{const b=e.target.closest(".q");if(b)ask('"'
 let tries=0;const conn=()=>{if(window.claude&&window.claude.use){window.claude.use("sample").then(s=>{sample=s;ready=true;if(!s){$("#off").hidden=false}}).catch(()=>{ready=true;$("#off").hidden=false})}else if(++tries<20){setTimeout(conn,250)}else{ready=true;$("#off").hidden=false}};conn();
 }
 </script>
+<script>if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
